@@ -537,7 +537,7 @@ class MainWindow(QMainWindow):
         dec_text = QLabel(
             "• No cloud, no database, no trust required\n"
             "• Your secrets never leave your device\n"
-            "• There is no \"forgot password\" button — you are in complete control"
+            "• There is no \"forgot password\" button - you are in complete control"
         )
         dec_text.setWordWrap(True)
         dec_text.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']}; padding-left: 15px;")
@@ -566,7 +566,7 @@ class MainWindow(QMainWindow):
         info_layout.addWidget(tech_label)
 
         tech_text = QLabel(
-            "Powered by smartpasslib — deterministic password generation library\n"
+            "Powered by smartpasslib - deterministic password generation library\n"
             "Key derivation: 15-30 iterations (private key) / 45-60 iterations (public key)\n"
             "Character set: !@#$%^&*()_+-=[]{};:,.<>?/A-Za-z0-9"
         )

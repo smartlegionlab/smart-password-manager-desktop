@@ -1,11 +1,11 @@
-# Smart Password Manager Desktop <sup>v4.1.1</sup>
+# Smart Password Manager Desktop <sup>v4.1.2</sup>
 
 ---
 
 **Linux desktop manager for deterministic smart passwords. Generate, manage, and retrieve passwords without storing them. Your secret phrase is the only key you need.**
 
 **Decentralized by Design**: Unlike traditional password managers that store encrypted vaults on central servers, 
-Smart Password Manager stores nothing. Your secrets never leave your device. Passwords are regenerated on-demand — 
+Smart Password Manager stores nothing. Your secrets never leave your device. Passwords are regenerated on-demand - 
 **no cloud, no database, no trust required**.
 
 ---
@@ -16,6 +16,7 @@ Smart Password Manager stores nothing. Your secrets never leave your device. Pas
 [![GitHub stars](https://img.shields.io/github/stars/smartlegionlab/smart-password-manager-desktop?style=social)](https://github.com/smartlegionlab/smart-password-manager-desktop/stargazers)
 [![GitHub forks](https://img.shields.io/github/forks/smartlegionlab/smart-password-manager-desktop?style=social)](https://github.com/smartlegionlab/smart-password-manager-desktop/network/members)
 ![Platform](https://img.shields.io/badge/platform-linux-lightgrey)
+[![Website](https://img.shields.io/badge/🌐_Website-smartlegionlab.github.io-blue)](https://smartlegionlab.github.io/projects/smart-password-manager-desktop.html)
 
 ---
 
@@ -66,7 +67,7 @@ Smart Password Manager stores nothing. Your secrets never leave your device. Pas
 ## Security Model
 
 - **Proof of Knowledge**: Public keys verify secrets without exposing them
-- **Decentralized Trust**: No third party needed — you control your secrets completely
+- **Decentralized Trust**: No third party needed - you control your secrets completely
 - **Deterministic Security**: Same secret + length = same password, always
 - **Metadata Separation**: Non-sensitive data stored separately from verification
 - **Local Processing**: No data leaves your computer
@@ -83,7 +84,7 @@ Smart Password Manager stores nothing. Your secrets never leave your device. Pas
 
 ## Technical Foundation
 
-Powered by [**smartpasslib**](https://github.com/smartlegionlab/smartpasslib) — The core library for deterministic password generation.
+Powered by [**smartpasslib**](https://github.com/smartlegionlab/smartpasslib) - The core library for deterministic password generation.
 
 **Key derivation:**
 
@@ -105,7 +106,7 @@ Powered by [**smartpasslib**](https://github.com/smartlegionlab/smartpasslib) �
 - No central authority required
 - Metadata can be synced via any channel
 - Your security depends only on your secret phrase
-- Works offline — no internet connection required
+- Works offline - no internet connection required
 
 **What's NOT stored**:
 - Your secret phrase
@@ -133,14 +134,14 @@ Configuration files are stored in:
 
 There are **two independent ways** to use this application:
 
-- **Run from source** — clone the repo, create a virtual environment, launch manually. Nothing is installed system-wide.
-- **Install system-wide** — one command creates a menu entry. Desktop shortcut is opt-in.
+- **Run from source** - clone the repo, create a virtual environment, launch manually. Nothing is installed system-wide.
+- **Install system-wide** - one command creates a menu entry. Desktop shortcut is opt-in.
 
 Choose one. They are not meant to be combined.
 
 ---
 
-### Option 1 — Run from Source (no system install)
+### Option 1 - Run from Source (no system install)
 
 Use this if you just want to try the app or run it manually from a folder.
 
@@ -176,7 +177,7 @@ Nothing is installed system-wide. The app runs from this folder.
 
 ---
 
-### Option 2 — Install System-Wide (recommended)
+### Option 2 - Install System-Wide (recommended)
 
 Use this if you want the app in your application menu.
 
@@ -192,7 +193,7 @@ curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manag
 
 1. Downloads the source code from GitHub.
 2. Installs the application to `~/.local/share/smart-password-manager/`.
-   No root, no sudo — everything lives inside your home directory.
+   No root, no sudo - everything lives inside your home directory.
 3. Creates a dedicated Python virtual environment at
    `~/.local/share/smart-password-manager/venv/` and installs dependencies into it.
 4. Registers the app in your desktop environment by creating
@@ -207,12 +208,12 @@ curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manag
 
 **Desktop shortcut (opt-in):**
 
-By default, no Desktop shortcut is created. This is intentional — on GNOME
+By default, no Desktop shortcut is created. This is intentional - on GNOME
 (default on Ubuntu), desktop icons are hidden by default, which would make
 a shortcut invisible and confusing.
 
 To also create a Desktop shortcut during install, pass the
-`SPM_CREATE_DESKTOP_SHORTCUT=1` environment variable to **bash** — the
+`SPM_CREATE_DESKTOP_SHORTCUT=1` environment variable to **bash** - the
 second command in the pipeline:
 
 ```bash
@@ -227,13 +228,13 @@ curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manag
 ```
 
 > **Note:** Writing `SPM_CREATE_DESKTOP_SHORTCUT=1 curl ... | bash` does
-> **not** work — in a shell pipeline, an environment variable prefix applies
+> **not** work - in a shell pipeline, an environment variable prefix applies
 > only to the command on the **left** side of the `|`. The variable never
 > reaches `bash`, which is on the right side. Pass it to `bash` directly, or
 > `export` it beforehand.
 
 Alternatively, after install, open the app and use
-**File → Create Desktop Entry** — it supports both Application Menu and
+**File → Create Desktop Entry** - it supports both Application Menu and
 Desktop locations and shows exactly what it will do.
 
 **Notes:**
@@ -241,7 +242,7 @@ Desktop locations and shows exactly what it will do.
 - The Desktop shortcut may show an **"Unsecured Application Launcher"** warning. Right-click → **Allow Launching** (one-time action).
 - If the menu entry does not appear immediately, log out and back in.
 
-#### Alternative — install from a cloned repo
+#### Alternative - install from a cloned repo
 
 If you already cloned the repository, you can run the installer locally:
 
@@ -261,12 +262,12 @@ curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manag
 ```
 
 **What the uninstaller removes:**
-- `~/.local/share/smart-password-manager/` — the application and its venv
-- `~/.local/share/applications/smart-password-manager.desktop` — the menu entry
-- `~/Desktop/smart-password-manager.desktop` — the Desktop shortcut (if present)
+- `~/.local/share/smart-password-manager/` - the application and its venv
+- `~/.local/share/applications/smart-password-manager.desktop` - the menu entry
+- `~/Desktop/smart-password-manager.desktop` - the Desktop shortcut (if present)
 
 **What the uninstaller never touches:**
-- `~/.config/smart_password_manager/passwords.json` — your password metadata.
+- `~/.config/smart_password_manager/passwords.json` - your password metadata.
   It is your data. Only you decide what to do with it.
 
 If you want to remove your data as well, run after uninstall:
@@ -519,23 +520,23 @@ Length Strategy:
 **Your secret phrase is the only key to all your passwords. Keep it safe, keep it secret.**
 
 #### Minimum Requirements (enforced by the app):
-- **At least 12 characters** — shorter secrets are not accepted
-- **Case-sensitive** — "MySecret" and "mysecret" are different
+- **At least 12 characters** - shorter secrets are not accepted
+- **Case-sensitive** - "MySecret" and "mysecret" are different
 
 #### Strong Secret Examples:
 ```
-✅ "MyStrongSecretPhrase2026!"   — mixed case + numbers + symbols
-✅ "P@ssw0rd!LongSecret"         — special chars + numbers + length
-✅ "КотБегемот2026НаДиете"       — Cyrillic + numbers
-✅ "Correct-Horse-Battery-42"    — memorable phrase with separator
+✅ "MyStrongSecretPhrase2026!"   - mixed case + numbers + symbols
+✅ "P@ssw0rd!LongSecret"         - special chars + numbers + length
+✅ "КотБегемот2026НаДиете"       - Cyrillic + numbers
+✅ "Correct-Horse-Battery-42"    - memorable phrase with separator
 ```
 
 #### Weak Secret Examples (avoid):
 ```
-❌ "password"                    — dictionary word, too short
-❌ "1234567890"                  — only digits, too short
-❌ "qwerty123"                   — keyboard pattern
-❌ "mysecret"                    — common phrase, too short
+❌ "password"                    - dictionary word, too short
+❌ "1234567890"                  - only digits, too short
+❌ "qwerty123"                   - keyboard pattern
+❌ "mysecret"                    - common phrase, too short
 ```
 
 #### Best Practices:
@@ -554,7 +555,7 @@ Length Strategy:
 - No support team can recover your access
 - Your secret phrase is the ONLY key
 
-**This is the price of true decentralization** — you are completely in control.
+**This is the price of true decentralization** - you are completely in control.
 
 ### Editing Strategy
 
@@ -596,10 +597,13 @@ Length Strategy:
 - **[CLI Smart Password Generator (Python)](https://github.com/smartlegionlab/clipassgen)**
 - **[CLI Smart Password Manager (C#)](https://github.com/smartlegionlab/SmartPasswordManagerCsharpCli)**
 - **[CLI Smart Password Generator (C#)](https://github.com/smartlegionlab/SmartPasswordGeneratorCsharpCli)**
+- **[CLI Smart Password Manager (Rust)](https://github.com/smartlegionlab/smart-password-manager-cli-rs)**
 
 **Desktop Applications:**
 - **[Desktop Smart Password Manager (Python)](https://github.com/smartlegionlab/smart-password-manager-desktop)** (this)
 - **[Desktop Smart Password Manager (C#)](https://github.com/smartlegionlab/SmartPasswordManagerCsharpDesktop)**
+- **[Desktop Smart Password Manager (Rust, GUI)](https://github.com/smartlegionlab/smart-password-manager-gui-rs)**
+- **[Desktop Smart Password Manager (Rust, TUI)](https://github.com/smartlegionlab/smart-password-manager-tui-rs)**
 
 **Other:**
 - **[Web Smart Password Manager](https://github.com/smartlegionlab/smart-password-manager-web)**

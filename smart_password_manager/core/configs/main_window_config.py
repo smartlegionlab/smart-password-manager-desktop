@@ -39,10 +39,10 @@ class MainWindowConfig(BaseConfig):
 
 <p><b>Desktop Integration:</b></p>
 <ul>
-<li><b>File → Create Desktop Entry</b> — Create application shortcut in your system menu (Linux only)</li>
+<li><b>File → Create Desktop Entry</b> - Create application shortcut in your system menu (Linux only)</li>
 <li>Choose between Application Menu (~/.local/share/applications/) and/or Desktop (~/Desktop/)</li>
 <li>After creation, you may need to log out and back in for the entry to appear</li>
-<li>Desktop shortcuts may show "Unsecured Application Launcher" — right-click → "Allow Launching" (one-time only)</li>
+<li>Desktop shortcuts may show "Unsecured Application Launcher" - right-click → "Allow Launching" (one-time only)</li>
 </ul>
 
 <p><b>Important Notes:</b></p>
@@ -80,7 +80,7 @@ Your secret phrase is the only key you need.
 
 • No cloud, no database, no trust required
 • Your secrets never leave your device
-• There is no "forgot password" button — you are in complete control
+• There is no "forgot password" button - you are in complete control
 • Metadata can be synced via any channel
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -123,7 +123,7 @@ Linux: ~/.config/smart_password_manager/passwords.json
   TECHNICAL FOUNDATION
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-Powered by smartpasslib — deterministic password generation library
+Powered by smartpasslib - deterministic password generation library
 Key derivation: 15-30 iterations (private key) / 45-60 iterations (public key)\n
 Character set: !@#$%^&*()_+-=[]{{}};:,.<>?/A-Za-z0-9
 ═════════════════════════════════════════════════════════════════════════
