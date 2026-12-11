@@ -4,7 +4,7 @@ from PyQt5.QtWidgets import (
     QTableWidgetItem, QFrame, QHeaderView, QHBoxLayout, QAction, QMenuBar, QStatusBar, QMainWindow,
     QMenu, QScrollArea, QLineEdit, QGroupBox, QTextEdit
 )
-from PyQt5.QtGui import QFont, QIcon, QDesktopServices
+from PyQt5.QtGui import QFont, QDesktopServices
 from PyQt5.QtCore import Qt, QUrl
 from smartpasslib import SmartPasswordManager, SmartPassword, SmartPasswordMaster
 
@@ -15,6 +15,7 @@ from smart_password_manager.ui.dialogs.display_password_dialog import PasswordDi
 from smart_password_manager.ui.dialogs.get_password_dialog import GetPasswordDialog
 from smart_password_manager.ui.dialogs.qr_dialog import QRDialog
 from smart_password_manager.ui.styles.theme_manager import ThemeManager
+from smart_password_manager.ui import icons
 
 
 class MainWindow(QMainWindow):
@@ -179,12 +180,7 @@ class MainWindow(QMainWindow):
         self.center_window()
 
     def setup_application_icon(self):
-        from pathlib import Path
-        project_root = Path(__file__).parent.parent.parent
-        icon_path = project_root / "data" / "icons" / "icon.png"
-
-        if icon_path.exists():
-            self.setWindowIcon(QIcon(str(icon_path)))
+        self.setWindowIcon(icons.app_icon())
 
     def create_desktop_entry(self):
         from smart_password_manager.ui.dialogs.desktop_entry_dialog import DesktopEntryDialog
@@ -248,7 +244,7 @@ class MainWindow(QMainWindow):
         passwords_menu.addAction(refresh_action)
 
         tools_menu = self.menu_bar.addMenu('Tools')
-        create_shortcut_action = QAction('Create Desktop Shortcut', self)
+        create_shortcut_action = QAction('Create Desktop Shortcut...', self)
         create_shortcut_action.setShortcut('Ctrl+Alt+S')
         create_shortcut_action.triggered.connect(self.create_desktop_entry)
         tools_menu.addAction(create_shortcut_action)
@@ -488,103 +484,28 @@ class MainWindow(QMainWindow):
         layout = QVBoxLayout(dialog)
         layout.setSpacing(10)
 
-        title_label = QLabel(
-            f"<h1 style='color: {ThemeManager.COLORS['primary']}; margin: 0;'>{self.config.app_name}</h1>"
-        )
-        title_label.setTextFormat(Qt.TextFormat.RichText)
-        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title_label)
-
-        version_label = QLabel(f"<b>Version {self.config.version}</b>")
-        version_label.setTextFormat(Qt.TextFormat.RichText)
-        version_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(version_label)
-
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QFrame.NoFrame)
-        scroll_area.setMinimumHeight(300)
         scroll_area.setStyleSheet(ThemeManager.get_scroll_area_style())
 
         content_widget = QWidget()
         content_layout = QVBoxLayout(content_widget)
-        content_layout.setSpacing(15)
 
-        desc_label = QLabel(
-            "Cross-platform desktop manager for deterministic smart passwords.\n"
-            "Generate, manage, and retrieve passwords without storing them.\n"
-            "Your secret phrase is the only key you need."
-        )
-        desc_label.setWordWrap(True)
-        desc_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        desc_label.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']}; padding: 10px;")
-        content_layout.addWidget(desc_label)
-
-        info_frame = QFrame()
-        info_frame.setStyleSheet(f"""
-            QFrame {{
-                background-color: {ThemeManager.COLORS['bg_medium']};
-                border-radius: 8px;
-                padding: 10px;
-            }}
+        about_label = QLabel(self.config.about_text)
+        about_label.setWordWrap(True)
+        about_label.setOpenExternalLinks(True)
+        about_label.setTextFormat(Qt.TextFormat.PlainText)
+        about_label.setStyleSheet(f"""
+            color: {ThemeManager.COLORS['text_normal']};
+            background-color: {ThemeManager.COLORS['bg_medium']};
+            padding: 15px;
+            border-radius: 5px;
+            font-family: monospace;
         """)
-        info_layout = QVBoxLayout(info_frame)
+        content_layout.addWidget(about_label)
 
-        dec_label = QLabel("<b>DECENTRALIZED BY DESIGN</b>")
-        dec_label.setStyleSheet(f"color: {ThemeManager.COLORS['primary']};")
-        info_layout.addWidget(dec_label)
-
-        dec_text = QLabel(
-            "• No cloud, no database, no trust required\n"
-            "• Your secrets never leave your device\n"
-            "• There is no \"forgot password\" button - you are in complete control"
-        )
-        dec_text.setWordWrap(True)
-        dec_text.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']}; padding-left: 15px;")
-        info_layout.addWidget(dec_text)
-
-        info_layout.addSpacing(10)
-
-        sec_label = QLabel("<b>SECURITY MODEL</b>")
-        sec_label.setStyleSheet(f"color: {ThemeManager.COLORS['primary']};")
-        info_layout.addWidget(sec_label)
-
-        sec_text = QLabel(
-            "• Proof of Knowledge: Public keys verify secrets without exposing them\n"
-            "• Deterministic Security: Same secret + length = same password\n"
-            "• Zero-Storage: No passwords or secrets are ever stored\n"
-            "• Local Processing: Secrets never leave your device"
-        )
-        sec_text.setWordWrap(True)
-        sec_text.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']}; padding-left: 15px;")
-        info_layout.addWidget(sec_text)
-
-        info_layout.addSpacing(10)
-
-        tech_label = QLabel("<b>TECHNICAL FOUNDATION</b>")
-        tech_label.setStyleSheet(f"color: {ThemeManager.COLORS['primary']};")
-        info_layout.addWidget(tech_label)
-
-        tech_text = QLabel(
-            "Powered by smartpasslib - deterministic password generation library\n"
-            "Key derivation: 15-30 iterations (private key) / 45-60 iterations (public key)\n"
-            "Character set: !@#$%^&*()_+-=[]{};:,.<>?/A-Za-z0-9"
-        )
-        tech_text.setWordWrap(True)
-        tech_text.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']}; padding-left: 15px;")
-        info_layout.addWidget(tech_text)
-
-        content_layout.addWidget(info_frame)
-
-        links_frame = QFrame()
-        links_frame.setStyleSheet(f"""
-            QFrame {{
-                background-color: {ThemeManager.COLORS['bg_panel']};
-                border-radius: 8px;
-                padding: 10px;
-            }}
-        """)
-        links_layout = QHBoxLayout(links_frame)
+        links_layout = QHBoxLayout()
 
         github_btn = QPushButton("GitHub")
         github_btn.setStyleSheet(ThemeManager.get_button_style('primary'))
@@ -606,12 +527,7 @@ class MainWindow(QMainWindow):
         disclaimer_btn.clicked.connect(self.show_disclaimer)
         links_layout.addWidget(disclaimer_btn)
 
-        content_layout.addWidget(links_frame)
-
-        copyright_label = QLabel(f"Copyright © {self.config.year}, {self.config.author}")
-        copyright_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        copyright_label.setStyleSheet(f"color: {ThemeManager.COLORS['text_disabled']}; padding: 10px;")
-        content_layout.addWidget(copyright_label)
+        content_layout.addLayout(links_layout)
 
         scroll_area.setWidget(content_widget)
         layout.addWidget(scroll_area)
@@ -883,10 +799,6 @@ class MainWindow(QMainWindow):
 
         info_layout = QHBoxLayout(self.info_panel)
         info_layout.setContentsMargins(20, 8, 20, 8)
-
-        storage_icon = QLabel("📁")
-        storage_icon.setStyleSheet(f"color: {ThemeManager.COLORS['primary']}; font-size: 13px;")
-        info_layout.addWidget(storage_icon)
 
         self.storage_label = QLabel("")
         self.storage_label.setStyleSheet(f"""

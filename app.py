@@ -1,66 +1,64 @@
 # Copyright (©) 2026, Alexander Suvorov. All rights reserved.
+import sys
+
 from PyQt5.QtWidgets import QApplication
 from PyQt5.QtGui import QFont
 
 from smart_password_manager.ui.main_window import MainWindow
+from smart_password_manager.ui.icons import app_icon
 from smart_password_manager.ui.styles.theme_manager import ThemeManager
 
 
-def main():
-    import sys
-
-    app = QApplication(sys.argv)
-    app.setStyle('Fusion')
-
-    ThemeManager.apply_global_palette(app)
-
-    font = QFont("Segoe UI", 9)
-    app.setFont(font)
-
-    app.setStyleSheet(f"""
+def build_stylesheet():
+    c = ThemeManager.COLORS
+    return f"""
         QDialog {{
-            background-color: {ThemeManager.COLORS['bg_dark']};
+            background-color: {c['bg_dark']};
         }}
         QStatusBar {{
-            color: {ThemeManager.COLORS['text_muted']};
+            color: {c['text_muted']};
         }}
         QMenuBar {{
-            background-color: {ThemeManager.COLORS['bg_panel']};
-            color: {ThemeManager.COLORS['text_normal']};
+            background-color: {c['bg_panel']};
+            color: {c['text_normal']};
         }}
         QMenuBar::item:selected {{
-            background-color: {ThemeManager.COLORS['primary']};
+            background-color: {c['primary']};
         }}
         QMenu {{
-            background-color: {ThemeManager.COLORS['bg_light']};
-            color: {ThemeManager.COLORS['text_normal']};
+            background-color: {c['bg_light']};
+            color: {c['text_normal']};
         }}
         QMenu::item:selected {{
-            background-color: {ThemeManager.COLORS['primary']};
+            background-color: {c['primary']};
         }}
         QToolTip {{
-            background-color: {ThemeManager.COLORS['bg_light']};
-            color: {ThemeManager.COLORS['text_normal']};
-            border: 1px solid {ThemeManager.COLORS['border']};
+            background-color: {c['bg_light']};
+            color: {c['text_normal']};
+            border: 1px solid {c['border']};
         }}
-
-        QWidget:disabled {{
-            color: {ThemeManager.COLORS['text_disabled']};
-        }}
-
-        QPushButton:disabled {{
-            color: {ThemeManager.COLORS['text_disabled']};
-        }}
-
+        QWidget:disabled,
+        QPushButton:disabled,
         QLabel:disabled {{
-            color: {ThemeManager.COLORS['text_disabled']};
+            color: {c['text_disabled']};
         }}
-    """)
+    """
+
+
+def main():
+    app = QApplication(sys.argv)
+    app.setStyle('Fusion')
+    app.setApplicationName('Smart Password Manager')
+    app.setWindowIcon(app_icon())
+
+    ThemeManager.apply_global_palette(app)
+    app.setFont(QFont("Segoe UI", 9))
+    app.setStyleSheet(build_stylesheet())
 
     window = MainWindow()
     window.show()
-    sys.exit(app.exec_())
+    return app.exec_()
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
