@@ -4,12 +4,14 @@
 
 **Linux desktop manager for deterministic smart passwords. Generate, manage, and retrieve passwords without storing them. Your secret phrase is the only key you need.**
 
-**Decentralized by Design**: Unlike traditional password managers that store encrypted vaults on central
-servers, Smart Password Manager stores nothing. Your secrets never leave your device. Passwords are
-regenerated on demand - **no cloud, no database, no third party**.
+**Decentralized by Design**: Unlike traditional password managers that keep an encrypted vault, Smart
+Password Manager has nothing to encrypt and nothing to leak. Passwords and secret phrases are never
+stored, never cached and never encrypted, not even locally. They are generated on the fly from the secret
+phrase on every request - **no cloud, no database, no third party**.
 
-Smart Password Manager stores no passwords and no secret phrases. Records keep only the description, the
-length and the public verification key, and a password is regenerated on demand from the secret phrase.
+The storage file holds metadata only: the description, the length and the public verification key of the
+secret phrase. That data is safe by itself: it contains no password, no secret phrase and no reversible
+form of either.
 
 The same regeneration model is implemented for API tokens and similar secrets in
 [Smart Token Manager](https://github.com/smartlegionlab/smart-token-manager).
@@ -38,11 +40,12 @@ The same regeneration model is implemented for API tokens and similar secrets in
 
 ## Core Principles
 
-- **Zero-Storage Security**: No passwords or secret phrases are ever stored or transmitted
+- **Zero-Storage Security**: Passwords and secret phrases are never stored, never encrypted and never transmitted
 - **Decentralized Architecture**: No central servers, no cloud dependency, no third party
 - **Decentralized by Design**: No cloud, no database, no third party involved
+- **Generated on the Fly**: A password is computed from the secret phrase at request time and lives only in memory
 - **Deterministic Regeneration**: Passwords are recreated identically from your secret phrase
-- **Metadata Only**: Store only descriptions and verification keys
+- **Metadata Only**: Only descriptions, lengths and non-reversible verification keys are written to disk
 - **Local Processing**: All cryptographic operations happen on your device
 - **On-Demand Discovery**: Passwords exist only when you generate them
 
@@ -73,10 +76,12 @@ The same regeneration model is implemented for API tokens and similar secrets in
 
 ## Security Model
 
+- **Nothing to Encrypt**: There is no vault to protect. Passwords and secret phrases are never written to
+  disk, so a copy of the storage file cannot be decrypted into a password
 - **Proof of Knowledge**: Public keys verify secrets without exposing them
 - **No Third Party**: You control your secrets completely
 - **Deterministic Security**: Same secret + length = same password, always
-- **Metadata Separation**: Non-sensitive data stored separately from verification
+- **Metadata Separation**: Only non-sensitive data is stored, separately from verification
 - **Local Processing**: No data leaves your computer
 - **No Recovery Backdoors**: Lost secret = permanently lost access (by design)
 
@@ -121,13 +126,18 @@ Powered by [**smartpasslib**](https://github.com/smartlegionlab/smartpasslib) - 
 - Any reversible password data
 
 **What IS stored** (in `~/.config/smart_password_manager/passwords.json`):
-- Public verification key (hash of secret)
+- Public verification key (SHA-256 based key of the secret phrase)
 - Service description
 - Password length parameter
 
-The public key is the storage key of a record. The file is plain JSON and is
-written by the storage layer of `smartpasslib`. A corrupted file is reported on
-load and treated as empty, so keep an export as a backup.
+The public key is the storage key of a record. The file is plain JSON, it is not
+encrypted and it does not need to be: it holds no password and no secret phrase.
+The password is generated on the fly from the secret phrase each time it is
+requested, and the stored length and public key are only used to verify the
+phrase and to reproduce the same result.
+
+The file is written by the storage layer of `smartpasslib`. A corrupted file is
+reported on load and treated as empty, so keep an export as a backup.
 
 ---
 
@@ -138,6 +148,9 @@ Configuration files are stored in:
 | Platform | Configuration Path                                                |
 |----------|-------------------------------------------------------------------|
 | Linux    | `~/.config/smart_password_manager/passwords.json`                 |
+
+This is the only file the application writes. It contains metadata only, no
+passwords and no secret phrases.
 
 ---
 
@@ -437,6 +450,9 @@ The application allows you to export password metadata to the **Smart Password M
 - The actual password
 - Any sensitive information
 
+The secret phrase is never part of a QR payload, an export file or the storage
+file: it is used in memory only and is never written anywhere.
+
 **Security Note:** QR codes contain only metadata that is already stored locally. Your secret phrase and actual passwords are never embedded in QR codes.
 
 ---
@@ -677,8 +693,10 @@ Length Strategy:
 
 - Export files contain ONLY metadata (public keys, descriptions, lengths)
 - No passwords or secret phrases are ever exported
-- Export files are plain JSON - store them securely
-- Treat exported metadata as sensitive information
+- Export files are plain JSON and are not encrypted, they hold nothing secret
+- A QR payload carries metadata only, the secret phrase is never embedded in it
+- Exported metadata is still private information: it shows which services you use
+  and allows offline verification of guesses against the public key
 
 ---
 
