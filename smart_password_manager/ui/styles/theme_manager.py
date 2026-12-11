@@ -1,70 +1,74 @@
 # Copyright (©) 2026, Alexander Suvorov. All rights reserved.
 from PyQt5.QtGui import QPalette, QColor
-from PyQt5.QtCore import Qt
 
 
 class ThemeManager:
 
     COLORS = {
-        'primary': '#2a82da',
-        'primary_hover': '#1a72ca',
-        'primary_dark': '#0d47a1',
+        'primary': '#2f8fd8',
+        'primary_hover': '#3fa2ec',
+        'primary_dark': '#1f6aa8',
 
-        'success': '#28a745',
-        'success_hover': '#218838',
-        'warning': '#ff9800',
-        'warning_hover': '#e68900',
+        'success': '#2a8f5e',
+        'success_hover': '#34a56e',
+        'warning': '#ffc107',
+        'warning_hover': '#e0aa04',
         'danger': '#dc3545',
         'danger_hover': '#c82333',
         'info': '#17a2b8',
         'info_hover': '#138496',
         'secondary': '#6c757d',
-        'secondary_hover': '#5a6268',
+        'secondary_hover': '#7d848b',
 
-        'bg_dark': '#1e1e1e',
-        'bg_medium': '#2a2a2a',
-        'bg_light': '#353535',
-        'bg_input': '#2d2d34',
-        'bg_panel': '#23232a',
-        'bg_header': '#19191e',
+        'bg_dark': '#14171b',
+        'bg_medium': '#1c1f24',
+        'bg_light': '#24262c',
+        'bg_input': '#20242a',
+        'bg_panel': '#181b20',
+        'bg_header': '#0e1116',
 
-        'text_normal': '#f0f0f0',
-        'text_muted': '#888888',
-        'text_disabled': '#a0a0a0',
-        'text_dark': '#282828',
+        'text_normal': '#e8eaed',
+        'text_muted': '#7f8794',
+        'text_disabled': '#5a606b',
+        'text_dark': '#14171b',
 
-        'border': '#444444',
-        'border_light': '#555555',
+        'border': '#2f343d',
+        'border_light': '#3a4048',
 
-        'error': '#e74c3c',
-        'error_bg': '#332200',
-        'copy_success': '#2e7d32',
+        'error': '#e05c5c',
+        'error_bg': '#3a2a1a',
+        'copy_success': '#2a8f5e',
+
+        'accent_blue': '#4ea1ff',
+        'accent_green': '#4ee09c',
+        'accent_yellow': '#ffd166',
+        'accent_purple': '#b07ce8',
     }
 
     @classmethod
     def apply_global_palette(cls, app):
         palette = QPalette()
 
-        palette.setColor(QPalette.Window, QColor(30, 30, 30))
-        palette.setColor(QPalette.WindowText, Qt.GlobalColor.white)
-        palette.setColor(QPalette.Base, QColor(20, 20, 20))
-        palette.setColor(QPalette.AlternateBase, QColor(40, 40, 40))
+        palette.setColor(QPalette.Window, QColor(cls.COLORS['bg_dark']))
+        palette.setColor(QPalette.WindowText, QColor(cls.COLORS['text_normal']))
+        palette.setColor(QPalette.Base, QColor(cls.COLORS['bg_medium']))
+        palette.setColor(QPalette.AlternateBase, QColor(cls.COLORS['bg_light']))
 
-        palette.setColor(QPalette.ToolTipBase, QColor(50, 50, 50))
-        palette.setColor(QPalette.ToolTipText, Qt.GlobalColor.white)
+        palette.setColor(QPalette.ToolTipBase, QColor(cls.COLORS['bg_light']))
+        palette.setColor(QPalette.ToolTipText, QColor(cls.COLORS['text_normal']))
 
-        palette.setColor(QPalette.Text, Qt.GlobalColor.white)
-        palette.setColor(QPalette.Disabled, QPalette.Text, QColor(160, 160, 160))
+        palette.setColor(QPalette.Text, QColor(cls.COLORS['text_normal']))
+        palette.setColor(QPalette.Disabled, QPalette.Text, QColor(cls.COLORS['text_disabled']))
 
-        palette.setColor(QPalette.Button, QColor(50, 50, 50))
-        palette.setColor(QPalette.ButtonText, Qt.GlobalColor.white)
-        palette.setColor(QPalette.Disabled, QPalette.ButtonText, QColor(160, 160, 160))
+        palette.setColor(QPalette.Button, QColor(cls.COLORS['bg_light']))
+        palette.setColor(QPalette.ButtonText, QColor(cls.COLORS['text_normal']))
+        palette.setColor(QPalette.Disabled, QPalette.ButtonText, QColor(cls.COLORS['text_disabled']))
 
-        palette.setColor(QPalette.Highlight, QColor(42, 130, 218))
-        palette.setColor(QPalette.HighlightedText, Qt.GlobalColor.black)
-        palette.setColor(QPalette.BrightText, Qt.GlobalColor.red)
+        palette.setColor(QPalette.Highlight, QColor(cls.COLORS['primary']))
+        palette.setColor(QPalette.HighlightedText, QColor(cls.COLORS['text_normal']))
+        palette.setColor(QPalette.BrightText, QColor(cls.COLORS['accent_yellow']))
 
-        palette.setColor(QPalette.Link, QColor(42, 130, 218))
+        palette.setColor(QPalette.Link, QColor(cls.COLORS['accent_blue']))
 
         app.setPalette(palette)
 
@@ -83,7 +87,7 @@ class ThemeManager:
             'primary': f"""
                 QPushButton {{
                     background-color: {cls.COLORS['primary']};
-                    color: white;
+                    color: {cls.COLORS['bg_header']};
                 }}
                 QPushButton:hover {{
                     background-color: {cls.COLORS['primary_hover']};
@@ -99,7 +103,7 @@ class ThemeManager:
             'success': f"""
                 QPushButton {{
                     background-color: {cls.COLORS['success']};
-                    color: white;
+                    color: {cls.COLORS['bg_header']};
                 }}
                 QPushButton:hover {{ background-color: {cls.COLORS['success_hover']}; }}
                 QPushButton:pressed {{ background-color: {cls.COLORS['success']}; }}
@@ -111,7 +115,7 @@ class ThemeManager:
             'warning': f"""
                 QPushButton {{
                     background-color: {cls.COLORS['warning']};
-                    color: white;
+                    color: {cls.COLORS['bg_header']};
                 }}
                 QPushButton:hover {{ background-color: {cls.COLORS['warning_hover']}; }}
                 QPushButton:pressed {{ background-color: {cls.COLORS['warning']}; }}
@@ -123,7 +127,7 @@ class ThemeManager:
             'danger': f"""
                 QPushButton {{
                     background-color: {cls.COLORS['danger']};
-                    color: white;
+                    color: {cls.COLORS['text_normal']};
                 }}
                 QPushButton:hover {{ background-color: {cls.COLORS['danger_hover']}; }}
                 QPushButton:pressed {{ background-color: {cls.COLORS['danger']}; }}
@@ -135,7 +139,7 @@ class ThemeManager:
             'info': f"""
                 QPushButton {{
                     background-color: {cls.COLORS['info']};
-                    color: white;
+                    color: {cls.COLORS['bg_header']};
                 }}
                 QPushButton:hover {{ background-color: {cls.COLORS['info_hover']}; }}
                 QPushButton:pressed {{ background-color: {cls.COLORS['info']}; }}
@@ -147,7 +151,7 @@ class ThemeManager:
             'secondary': f"""
                 QPushButton {{
                     background-color: {cls.COLORS['secondary']};
-                    color: white;
+                    color: {cls.COLORS['text_normal']};
                 }}
                 QPushButton:hover {{ background-color: {cls.COLORS['secondary_hover']}; }}
                 QPushButton:pressed {{ background-color: {cls.COLORS['secondary']}; }}
@@ -160,6 +164,10 @@ class ThemeManager:
 
         style = button_styles.get(button_type, button_styles['primary'])
         return base_style + style
+
+    @classmethod
+    def get_button_text_color(cls):
+        return cls.COLORS['bg_header']
 
     @classmethod
     def get_input_style(cls):
@@ -219,7 +227,7 @@ class ThemeManager:
             }}
             QTableWidget::item:selected {{
                 background-color: {cls.COLORS['primary']};
-                color: black;
+                color: {cls.COLORS['text_normal']};
             }}
         """
 

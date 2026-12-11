@@ -17,5 +17,9 @@ class BaseDialogStyle:
         return ThemeManager.get_groupbox_style()
 
     @staticmethod
+    def get_button_text_color():
+        return ThemeManager.COLORS['bg_header']
+
+    @staticmethod
     def get_label_style(label_type='normal'):
         return ThemeManager.get_label_style(label_type)

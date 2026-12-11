@@ -168,7 +168,7 @@ class QRDialog(QDialog):
         clipboard.setText(json.dumps(self.qr_data, separators=(',', ':')))
 
         original_text = self.copy_btn.text()
-        self.copy_btn.setText("✅ Copied!")
+        self.copy_btn.setText("Copied")
 
         from threading import Timer
         Timer(1.5, lambda: self.copy_btn.setText(original_text)).start()

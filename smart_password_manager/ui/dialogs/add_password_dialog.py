@@ -34,12 +34,12 @@ class AddPasswordDialog(QDialog):
         description_layout.addWidget(self.description_input)
 
         self.counter_label = QLabel("")
-        self.counter_label.setStyleSheet("font-size: 10px; padding: 2px;")
+        self.counter_label.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']}; font-size: 10px; padding: 2px;")
         self.counter_label.setAlignment(Qt.AlignmentFlag.AlignRight)
         description_layout.addWidget(self.counter_label)
 
         self.description_warning = QLabel("")
-        self.description_warning.setStyleSheet("color: #ff9800; font-size: 11px;")
+        self.description_warning.setStyleSheet(f"color: {ThemeManager.COLORS['warning']}; font-size: 11px;")
         description_layout.addWidget(self.description_warning)
 
         description_group.setLayout(description_layout)
@@ -123,16 +123,16 @@ class AddPasswordDialog(QDialog):
 
         if remaining < 0:
             self.counter_label.setText(f"{current}/{self.max_length} EXCEEDED!")
-            self.counter_label.setStyleSheet("color: #dc3545; font-size: 10px; font-weight: bold;")
+            self.counter_label.setStyleSheet(f"color: {ThemeManager.COLORS['danger']}; font-size: 10px; font-weight: bold;")
         elif remaining <= 10:
             self.counter_label.setText(f"{current}/{self.max_length} - {remaining} chars left")
-            self.counter_label.setStyleSheet("color: #ff9800; font-size: 10px; font-weight: bold;")
+            self.counter_label.setStyleSheet(f"color: {ThemeManager.COLORS['warning']}; font-size: 10px; font-weight: bold;")
         elif remaining <= 30:
             self.counter_label.setText(f"{current}/{self.max_length} - {remaining} chars left")
-            self.counter_label.setStyleSheet("color: #ffc107; font-size: 10px;")
+            self.counter_label.setStyleSheet(f"color: {ThemeManager.COLORS['warning']}; font-size: 10px;")
         else:
             self.counter_label.setText(f"{current}/{self.max_length}")
-            self.counter_label.setStyleSheet("color: #6c757d; font-size: 10px;")
+            self.counter_label.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']}; font-size: 10px;")
 
     def toggle_secret_visibility(self):
         if self.show_secret_checkbox.isChecked():
@@ -147,15 +147,15 @@ class AddPasswordDialog(QDialog):
 
         for char in forbidden_chars:
             if char in text:
-                self.description_warning.setText(f"⚠️ Symbol '{char}' is not allowed in description")
+                self.description_warning.setText(f"Symbol '{char}' is not allowed in description")
                 return False
 
         if len(text) > self.max_length:
-            self.description_warning.setText(f"⚠️ Description must be {self.max_length} characters or less")
+            self.description_warning.setText(f"Description must be {self.max_length} characters or less")
             return False
 
         if not text.strip():
-            self.description_warning.setText("⚠️ Description cannot be empty")
+            self.description_warning.setText("Description cannot be empty")
             return False
 
         self.description_warning.setText("")

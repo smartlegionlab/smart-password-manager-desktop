@@ -9,10 +9,9 @@ class BaseConfig:
         self.app_name = 'Smart Password Manager'
         self.app_long_name = "Smart Password Manager Desktop (Python)"
         self.author = 'Alexander Suvorov'
-        self.version = '4.1.2'
-        self.description = ("Cross-platform desktop manager for deterministic smart passwords. "
-                       "Generate, manage, and retrieve passwords without storing them. "
-                       "Your secret phrase is the only key you need.")
+        self.version = '4.1.3'
+        self.description = ("Linux desktop application for deterministic password generation. "
+                            "Passwords are derived from a secret phrase and are never stored.")
         self.app_type = "Linux/Desktop"
         self.lib_name = "smartpasslib"
         self.lib_version = lib_version
@@ -26,5 +25,5 @@ class BaseConfig:
 
     @property
     def copyright_text(self):
-        return (f'Copyright © {self.year}, <a href="{self.github_url}" style="color: #2a82da; '
+        return (f'Copyright © {self.year}, <a href="{self.github_url}" style="color: #4ea1ff; '
                       f'text-decoration: none;">{self.author}</a>. All rights reserved.')

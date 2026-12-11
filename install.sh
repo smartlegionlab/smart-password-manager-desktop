@@ -6,6 +6,8 @@ APP_NAME="Smart Password Manager"
 APP_ID="smart-password-manager"
 INSTALL_DIR="$HOME/.local/share/$APP_ID"
 VENV_DIR="$INSTALL_DIR/venv"
+BIN_DIR="$HOME/.local/bin"
+LAUNCHER="$BIN_DIR/$APP_ID"
 APPS_DIR="$HOME/.local/share/applications"
 MENU_ENTRY="$APPS_DIR/$APP_ID.desktop"
 DESKTOP_FILE="$APP_ID.desktop"
@@ -27,7 +29,7 @@ step()  { echo -e "${BOLD}${BLUE}[*]${NC} $*"; }
 banner() {
     echo ""
     echo -e "${BOLD}${GREEN}==============================================${NC}"
-    echo -e "${BOLD}${GREEN}  Smart Password Manager Desktop - Installer${NC}"
+    echo -e "${BOLD}${GREEN}  $APP_NAME - Installer${NC}"
     echo -e "${BOLD}${GREEN}==============================================${NC}"
     echo ""
 }
@@ -38,12 +40,12 @@ echo "This installer will:"
 echo "  1. Download the application source code"
 echo "  2. Install it to:  $INSTALL_DIR"
 echo "  3. Create a Python virtual environment and install dependencies"
-echo "  4. Register the app in your application menu"
-echo "  5. Optionally create a shortcut on your Desktop"
+echo "  4. Add the launcher $LAUNCHER"
+echo "  5. Register the app in your application menu"
+echo "  6. Optionally create a shortcut on your Desktop"
 echo ""
 echo -e "Your data will be stored separately in:"
 echo -e "  ${BOLD}$USER_DATA_FILE${NC}"
-echo "  (that folder is created by the app on first run)"
 echo ""
 
 step "Checking Python..."
@@ -61,13 +63,26 @@ if ! command -v git >/dev/null 2>&1; then
 fi
 info "git found."
 
-step "Cloning repository..."
-TMP_CLONE="$(mktemp -d)"
-info "From: $REPO_URL"
-info "Into: $TMP_CLONE"
-git clone --depth 1 "$REPO_URL" "$TMP_CLONE" >/dev/null 2>&1
-SOURCE_DIR="$TMP_CLONE"
-info "Repository cloned."
+LOCAL_SOURCE=0
+SOURCE_DIR="$(cd "$(dirname "$0")" 2>/dev/null && pwd || true)"
+if [ -n "$SOURCE_DIR" ] && [ -f "$SOURCE_DIR/app.py" ] && [ -d "$SOURCE_DIR/smart_password_manager" ]; then
+    LOCAL_SOURCE=1
+    info "Using local source: $SOURCE_DIR"
+else
+    step "Cloning repository..."
+    SOURCE_DIR="$(mktemp -d)"
+    info "From: $REPO_URL"
+    info "Into: $SOURCE_DIR"
+    git clone --depth 1 "$REPO_URL" "$SOURCE_DIR" >/dev/null 2>&1
+    info "Repository cloned."
+fi
+
+cleanup_source() {
+    if [ "$LOCAL_SOURCE" = "0" ] && [ -d "$SOURCE_DIR" ]; then
+        rm -rf "$SOURCE_DIR"
+    fi
+}
+trap 'cleanup_source; error "Installation aborted"; exit 1' ERR
 
 step "Preparing install directory..."
 if [ -d "$INSTALL_DIR" ]; then
@@ -78,64 +93,81 @@ mkdir -p "$INSTALL_DIR"
 info "Install directory: $INSTALL_DIR"
 
 step "Copying application files..."
-if command -v rsync >/dev/null 2>&1; then
-    rsync -a --exclude='.git' --exclude='venv' --exclude='__pycache__' \
-          "$SOURCE_DIR"/ "$INSTALL_DIR"/
-else
-    cp -r "$SOURCE_DIR"/. "$INSTALL_DIR"/
-    rm -rf "$INSTALL_DIR/.git" "$INSTALL_DIR/venv"
+if [ ! -d "$SOURCE_DIR/smart_password_manager" ]; then
+    error "Package directory smart_password_manager is missing."
+    exit 1
 fi
+cp "$SOURCE_DIR/app.py" "$INSTALL_DIR/"
+cp -r "$SOURCE_DIR/smart_password_manager" "$INSTALL_DIR/"
+cp "$SOURCE_DIR/requirements.txt" "$INSTALL_DIR/"
+for name in README.md LICENSE DISCLAIMER.md; do
+    if [ -f "$SOURCE_DIR/$name" ]; then
+        cp "$SOURCE_DIR/$name" "$INSTALL_DIR/"
+    fi
+done
+find "$INSTALL_DIR" -name '__pycache__' -type d -prune -exec rm -rf {} + 2>/dev/null || true
 info "Files copied."
 
-rm -rf "$TMP_CLONE"
-info "Temporary clone removed."
-
 step "Creating virtual environment..."
-info "Location: $VENV_DIR"
 python3 -m venv "$VENV_DIR"
-
-step "Installing dependencies..."
-"$VENV_DIR/bin/pip" install --upgrade pip >/dev/null
-"$VENV_DIR/bin/pip" install -r "$INSTALL_DIR/requirements.txt" >/dev/null
+"$VENV_DIR/bin/pip" install --upgrade pip >/dev/null 2>&1
+"$VENV_DIR/bin/pip" install -r "$INSTALL_DIR/requirements.txt" >/dev/null 2>&1
 info "Dependencies installed."
 
+step "Preparing icon..."
 ICON_PATH="$INSTALL_DIR/data/icons/icon.png"
-[ -f "$ICON_PATH" ] || ICON_PATH="system-run"
+if [ ! -f "$ICON_PATH" ]; then
+    ICON_PATH="system-run"
+    warn "Project icon not found, the theme icon $ICON_PATH is used."
+fi
 
-DESKTOP_CONTENT="[Desktop Entry]
-Version=1.0
+step "Creating launcher..."
+mkdir -p "$BIN_DIR"
+cat > "$LAUNCHER" <<LAUNCHER_ENTRY
+#!/bin/sh
+cd "$INSTALL_DIR" || exit 1
+exec "$VENV_DIR/bin/python" "$INSTALL_DIR/app.py" "\$@"
+LAUNCHER_ENTRY
+chmod +x "$LAUNCHER"
+info "Launcher created: $LAUNCHER"
+case ":$PATH:" in
+    *":$BIN_DIR:"*) info "$BIN_DIR is in PATH" ;;
+    *) warn "$BIN_DIR is not in PATH, run the app as $LAUNCHER" ;;
+esac
+
+step "Registering application menu entry..."
+mkdir -p "$APPS_DIR"
+cat > "$MENU_ENTRY" <<DESKTOP_ENTRY
+[Desktop Entry]
 Type=Application
+Version=1.0
 Name=$APP_NAME
-Comment=Secure deterministic Smart Password Manager
-Exec=$VENV_DIR/bin/python $INSTALL_DIR/app.py
+Comment=Deterministic smart password manager
+Exec=$LAUNCHER
 Icon=$ICON_PATH
 Terminal=false
 Categories=Utility;Security;
 StartupNotify=true
 Keywords=password;manager;security;deterministic;
-"
-
-step "Registering application in the menu..."
-mkdir -p "$APPS_DIR"
-echo "$DESKTOP_CONTENT" > "$MENU_ENTRY"
+DESKTOP_ENTRY
 chmod +x "$MENU_ENTRY"
 info "Menu entry created: $MENU_ENTRY"
 
-step "Desktop shortcut..."
-if [ "${SPM_CREATE_DESKTOP_SHORTCUT:-0}" = "1" ]; then
-    DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
-    [ -z "$DESKTOP_DIR" ] && DESKTOP_DIR="$HOME/Desktop"
-    mkdir -p "$DESKTOP_DIR"
-    echo "$DESKTOP_CONTENT" > "$DESKTOP_DIR/$DESKTOP_FILE"
+DESKTOP_DIR="$(xdg-user-dir DESKTOP 2>/dev/null || echo "$HOME/Desktop")"
+if [ "${SPM_CREATE_DESKTOP_SHORTCUT:-0}" = "1" ] && [ -d "$DESKTOP_DIR" ]; then
+    step "Creating Desktop shortcut..."
+    cp "$MENU_ENTRY" "$DESKTOP_DIR/$DESKTOP_FILE"
     chmod +x "$DESKTOP_DIR/$DESKTOP_FILE"
     info "Desktop shortcut created: $DESKTOP_DIR/$DESKTOP_FILE"
 else
-    info "Skipped. Set SPM_CREATE_DESKTOP_SHORTCUT=1 to enable."
+    info "Desktop shortcut skipped. Set SPM_CREATE_DESKTOP_SHORTCUT=1 to enable."
 fi
 
 if command -v update-desktop-database >/dev/null 2>&1; then
     update-desktop-database "$APPS_DIR" >/dev/null 2>&1 || true
 fi
+
+cleanup_source
 
 echo ""
 echo -e "${BOLD}${GREEN}==============================================${NC}"
@@ -144,10 +176,12 @@ echo -e "${BOLD}${GREEN}==============================================${NC}"
 echo ""
 echo "  Application:      $INSTALL_DIR"
 echo "  Virtual env:      $VENV_DIR"
+echo "  Launcher:         $LAUNCHER"
 echo "  Menu entry:       $MENU_ENTRY"
-echo "  Your data folder: $USER_DATA_DIR"
+echo "  Your data file:   $USER_DATA_FILE"
 echo ""
-echo "  Launch: Application menu -> \"$APP_NAME\""
+echo "  Launch: $APP_ID"
+echo "  Or:     Application menu -> \"$APP_NAME\""
 echo ""
 echo "  Uninstall:"
 echo "  curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manager-desktop/master/uninstall.sh | bash"

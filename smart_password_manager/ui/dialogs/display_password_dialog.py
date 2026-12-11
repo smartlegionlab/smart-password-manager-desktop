@@ -99,7 +99,7 @@ class PasswordDisplayDialog(QDialog):
     def copy_password(self):
         clipboard = QApplication.clipboard()
         clipboard.setText(self.password_display.toPlainText())
-        self.copy_button.setText("✅ Copied!")
+        self.copy_button.setText("Copied")
         self.copy_button.setStyleSheet(self.styles.copy_button_style)
 
         main_window = self.parent()

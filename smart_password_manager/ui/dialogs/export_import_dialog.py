@@ -220,10 +220,10 @@ class ExportImportDialog(QDialog):
                     sp = SmartPassword.from_dict(data)
                     self.smart_pass_man.add_smart_password(sp)
                     added += 1
-                except:
+                except (KeyError, TypeError, ValueError):
                     skipped += 1
 
-            msg = f"Import completed:\n• Added: {added} new passwords\n• Skipped: {skipped} entries"
+            msg = f"Import completed:\nAdded: {added}\nSkipped: {skipped}"
             if added > 0:
                 msg += "\n\nRefresh the main window to see new passwords."
 

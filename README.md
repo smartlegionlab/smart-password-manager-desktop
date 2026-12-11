@@ -1,582 +1,292 @@
-# Smart Password Manager Desktop <sup>v4.1.2</sup>
+# Smart Password Manager Desktop <sup>v4.1.3</sup>
+
+[![Release](https://img.shields.io/github/v/release/smartlegionlab/smart-password-manager-desktop)](https://github.com/smartlegionlab/smart-password-manager-desktop/releases)
+[![Stars](https://img.shields.io/github/stars/smartlegionlab/smart-password-manager-desktop?style=flat)](https://github.com/smartlegionlab/smart-password-manager-desktop/stargazers)
+[![Forks](https://img.shields.io/github/forks/smartlegionlab/smart-password-manager-desktop?style=flat)](https://github.com/smartlegionlab/smart-password-manager-desktop/forks)
+[![License](https://img.shields.io/github/license/smartlegionlab/smart-password-manager-desktop)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.8%2B-blue)](https://python.org)
+[![PyQt5](https://img.shields.io/badge/PyQt5-5.15-green)](https://pypi.org/project/PyQt5/)
+[![Platform](https://img.shields.io/badge/platform-linux-lightgrey)](https://kernel.org)
+[![Tests](https://img.shields.io/badge/tests-pytest-informational)](tests)
+
+Linux desktop application for deterministic password generation. A password is
+derived from a secret phrase and is never stored. The storage file keeps only
+metadata: the description, the password length and the public verification key.
+
+![Main](https://github.com/smartlegionlab/smart-password-manager-desktop/raw/master/data/images/smartpassman1.png)
+
+Related project: [Smart Token Manager](https://github.com/smartlegionlab/smart-token-manager)
+applies the same regeneration model to API tokens and similar secrets.
 
 ---
 
-**Linux desktop manager for deterministic smart passwords. Generate, manage, and retrieve passwords without storing them. Your secret phrase is the only key you need.**
+## Storage model
 
-**Decentralized by Design**: Unlike traditional password managers that store encrypted vaults on central servers, 
-Smart Password Manager stores nothing. Your secrets never leave your device. Passwords are regenerated on-demand - 
-**no cloud, no database, no trust required**.
+The storage file `~/.config/smart_password_manager/passwords.json` contains one
+record per service:
 
----
+| Field       | Content                                                 |
+|-------------|---------------------------------------------------------|
+| Description | Human readable name, up to 255 characters               |
+| Length      | Password length, 12 to 100 characters                   |
+| Public key  | SHA-256 derived verification key of the secret phrase   |
 
-[![GitHub top language](https://img.shields.io/github/languages/top/smartlegionlab/smart-password-manager-desktop)](https://github.com/smartlegionlab/smart-password-manager-desktop)
-[![GitHub license](https://img.shields.io/github/license/smartlegionlab/smart-password-manager-desktop)](https://github.com/smartlegionlab/smart-password-manager-desktop/blob/master/LICENSE)
-[![GitHub release](https://img.shields.io/github/v/release/smartlegionlab/smart-password-manager-desktop)](https://github.com/smartlegionlab/smart-password-manager-desktop/)
-[![GitHub stars](https://img.shields.io/github/stars/smartlegionlab/smart-password-manager-desktop?style=social)](https://github.com/smartlegionlab/smart-password-manager-desktop/stargazers)
-[![GitHub forks](https://img.shields.io/github/forks/smartlegionlab/smart-password-manager-desktop?style=social)](https://github.com/smartlegionlab/smart-password-manager-desktop/network/members)
-![Platform](https://img.shields.io/badge/platform-linux-lightgrey)
-[![Website](https://img.shields.io/badge/🌐_Website-smartlegionlab.github.io-blue)](https://smartlegionlab.github.io/projects/smart-password-manager-desktop.html)
+The public key is the storage key of a record.
 
----
+Not stored: the password, the secret phrase, the private key.
 
-## ⚠️ Disclaimer
-
-**By using this software, you agree to the full disclaimer terms.**
-
-**Summary:** Software provided "AS IS" without warranty. You assume all risks.
-
-**Full legal disclaimer:** See [DISCLAIMER.md](https://github.com/smartlegionlab/smart-password-manager-desktop/blob/master/DISCLAIMER.md)
+The storage file, the export file and the QR payload contain the public key,
+the description and the length only. A reader of the storage file can verify a
+guess of the secret phrase offline, so treat the file as private metadata.
 
 ---
 
-## Core Principles
+## How it works
 
-- **Zero-Storage Security**: No passwords or secret phrases are ever stored or transmitted
-- **Decentralized Architecture**: No central servers, no cloud dependency, no third-party trust required
-- **Deterministic Regeneration**: Passwords are recreated identically from your secret phrase
-- **Metadata Only**: Store only descriptions and verification keys
-- **Local Processing**: All cryptographic operations happen on your device
-- **On-Demand Discovery**: Passwords exist only when you generate them
+Character set: `!@#$%^&*()_+-=[]{};:,.<>?/A-Za-z0-9`.
 
-**What You Can Do:**
-1. **Create Smart Passwords**: Generate deterministic passwords from secret phrases
-2. **Store Metadata Securely**: Keep password descriptions and lengths without storing passwords
-3. **Regenerate Passwords**: Recreate passwords anytime using your secret phrase
-4. **Manage Services**: Organize passwords for different accounts and services
-5. **Edit Metadata**: Update password descriptions and lengths
-6. **Copy to Clipboard**: One-click password copying for easy use
-7. **Verify Secrets**: Prove knowledge of secrets without exposing them
-8. **Export/Import**: Backup and restore your password metadata
+1. The secret phrase is expanded into a private key and a public key with
+   SHA-256 chaining. Private key iterations: 15 to 30, public key iterations:
+   45 to 60, dynamic per secret.
+2. The password is the first N characters of the deterministic stream produced
+   by the private key, N is the stored length.
+3. The public key is derived again on every retrieval and compared with the
+   stored one. A mismatch raises an error, no partial output is produced.
+4. The same secret phrase and the same length always give the same password.
+   A different length gives a different password: the first characters are
+   kept, the rest is added or removed.
 
-## Key Features
-
-- **Decentralized & Serverless**: No central database, no cloud lock-in, complete user sovereignty
-- **No Password Database**: Eliminates password storage completely
-- **Dark Theme Interface**: Easy on the eyes during extended use
-- **Public Key Verification**: Verify secret knowledge without exposure
-- **Table View**: See all your password metadata at a glance
-- **Edit Functionality**: Update descriptions and lengths anytime
-- **Secure Input**: Hidden secret phrase entry with show/hide toggle
-- **Copy to Clipboard**: Quick password copying for account setup
-- **Export/Import**: Backup and restore functionality
-- **Desktop Native**: No web dependencies or internet required
-- **Linux Desktop Integration**: Create application shortcuts in system menu (Linux only)
-- **QR Code Export**: Transfer password metadata to Android app via QR code
-
-## Security Model
-
-- **Proof of Knowledge**: Public keys verify secrets without exposing them
-- **Decentralized Trust**: No third party needed - you control your secrets completely
-- **Deterministic Security**: Same secret + length = same password, always
-- **Metadata Separation**: Non-sensitive data stored separately from verification
-- **Local Processing**: No data leaves your computer
-- **No Recovery Backdoors**: Lost secret = permanently lost access (by design)
+The derivation core is provided by [smartpasslib](https://github.com/smartlegionlab/smartpasslib).
 
 ---
 
-## Research Paradigms & Publications
+## Limits
 
-- **[Pointer-Based Security Paradigm](https://doi.org/10.5281/zenodo.17204738)** - Architectural Shift from Data Protection to Data Non-Existence
-- **[Local Data Regeneration Paradigm](https://doi.org/10.5281/zenodo.17264327)** - Ontological Shift from Data Transmission to Synchronous State Discovery
-
----
-
-## Technical Foundation
-
-Powered by [**smartpasslib**](https://github.com/smartlegionlab/smartpasslib) - The core library for deterministic password generation.
-
-**Key derivation:**
-
-| Key Type    | Iterations              | Purpose                                               |
-|-------------|-------------------------|-------------------------------------------------------|
-| Private Key | 15-30 (dynamic)         | Password generation (never stored, never transmitted) |
-| Public Key  | 45-60 (dynamic)         | Verification (stored locally)                         |
-
-**Character Set (Google-compatible):**
-```
-!@#$%^&*()_+-=[]{};:,.<>?/ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789abcdefghijklmnopqrstuvwxyz
-```
-
-**Validation Rules:**
-- Secret phrase: minimum 12 characters
-- Password length: 12-100 characters
-
-**Decentralized Architecture**:
-- No central authority required
-- Metadata can be synced via any channel
-- Your security depends only on your secret phrase
-- Works offline - no internet connection required
-
-**What's NOT stored**:
-- Your secret phrase
-- The actual password
-- Any reversible password data
-
-**What IS stored** (in `~/.config/smart_password_manager/passwords.json`):
-- Public verification key (hash of secret)
-- Service description
-- Password length parameter
+| Parameter     | Value                                                 |
+|---------------|-------------------------------------------------------|
+| Secret phrase | Minimum 12 characters, no upper limit, case sensitive |
+| Password      | 12 to 100 characters                                  |
+| Description   | 1 to 255 characters, quotes and backslash rejected    |
 
 ---
 
-## File Locations
+## Requirements
 
-Configuration files are stored in:
+- Linux with a desktop environment that supports `.desktop` files
+- Python 3.8 or newer
+- PyQt5 5.15
+- `smartpasslib`
+- `qrcode` for the QR dialog, `pillow` for the image output
+- X11 or Wayland session
 
-| Platform | Configuration Path                                                |
-|----------|:------------------------------------------------------------------|
-| Linux    | `~/.config/smart_password_manager/passwords.json`                 |
-
----
-
-## Installation
-
-There are **two independent ways** to use this application:
-
-- **Run from source** - clone the repo, create a virtual environment, launch manually. Nothing is installed system-wide.
-- **Install system-wide** - one command creates a menu entry. Desktop shortcut is opt-in.
-
-Choose one. They are not meant to be combined.
+Windows and macOS are not supported: the storage path and the menu integration
+follow Linux conventions.
 
 ---
 
-### Option 1 - Run from Source (no system install)
+## Install
 
-Use this if you just want to try the app or run it manually from a folder.
-
-**Requirements:** Python 3.7+, git.
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/smartlegionlab/smart-password-manager-desktop.git
-cd smart-password-manager-desktop
-
-# 2. Create a virtual environment
-python3 -m venv venv
-
-# 3. Activate it
-source venv/bin/activate
-
-# 4. Install dependencies
-pip install -r requirements.txt
-
-# 5. Launch the app
-python app.py
-```
-
-To run it again later:
-
-```bash
-cd smart-password-manager-desktop
-source venv/bin/activate
-python app.py
-```
-
-Nothing is installed system-wide. The app runs from this folder.
-
----
-
-### Option 2 - Install System-Wide (recommended)
-
-Use this if you want the app in your application menu.
-
-**Requirements:** Python 3.7+, git, curl, Linux desktop with `.desktop` support.
-
-#### One-command install
+One command:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manager-desktop/master/install.sh | bash
 ```
 
-**What the installer does:**
+The installer clones the repository into a temporary directory, copies the
+application to `~/.local/share/smart-password-manager`, creates a virtual
+environment, installs the dependencies, adds the launcher
+`~/.local/bin/smart-password-manager`, registers the application menu entry and
+removes the temporary clone. Your data is not touched.
 
-1. Downloads the source code from GitHub.
-2. Installs the application to `~/.local/share/smart-password-manager/`.
-   No root, no sudo - everything lives inside your home directory.
-3. Creates a dedicated Python virtual environment at
-   `~/.local/share/smart-password-manager/venv/` and installs dependencies into it.
-4. Registers the app in your desktop environment by creating
-   `~/.local/share/applications/smart-password-manager.desktop`.
-   The `.desktop` file contains absolute paths to the venv Python and to
-   `app.py`, so no `PATH` edits, no `source venv/bin/activate`, and no
-   console commands are required to launch the app.
-5. Refreshes the desktop database so the menu entry appears without a full re-login on most systems.
-
-**Launch after install:**
-- Application menu → **Smart Password Manager**
-
-**Desktop shortcut (opt-in):**
-
-By default, no Desktop shortcut is created. This is intentional - on GNOME
-(default on Ubuntu), desktop icons are hidden by default, which would make
-a shortcut invisible and confusing.
-
-To also create a Desktop shortcut during install, pass the
-`SPM_CREATE_DESKTOP_SHORTCUT=1` environment variable to **bash** - the
-second command in the pipeline:
+After installation:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manager-desktop/master/install.sh | SPM_CREATE_DESKTOP_SHORTCUT=1 bash
+smart-password-manager
 ```
 
-Or export it first, then run the normal installer:
+To create the desktop shortcut during installation:
 
 ```bash
 export SPM_CREATE_DESKTOP_SHORTCUT=1
 curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manager-desktop/master/install.sh | bash
 ```
 
-> **Note:** Writing `SPM_CREATE_DESKTOP_SHORTCUT=1 curl ... | bash` does
-> **not** work - in a shell pipeline, an environment variable prefix applies
-> only to the command on the **left** side of the `|`. The variable never
-> reaches `bash`, which is on the right side. Pass it to `bash` directly, or
-> `export` it beforehand.
+The variable must be exported or passed to `bash`, not to `curl`: in a pipeline
+an inline assignment applies only to the left side.
 
-Alternatively, after install, open the app and use
-**File → Create Desktop Entry** - it supports both Application Menu and
-Desktop locations and shows exactly what it will do.
-
-**Notes:**
-- On GNOME (default on Ubuntu), desktop icons may be hidden by default. Enable Desktop Icons in GNOME Tweaks to see the shortcut.
-- The Desktop shortcut may show an **"Unsecured Application Launcher"** warning. Right-click → **Allow Launching** (one-time action).
-- If the menu entry does not appear immediately, log out and back in.
-
-#### Alternative - install from a cloned repo
-
-If you already cloned the repository, you can run the installer locally:
-
-```bash
-cd smart-password-manager-desktop
-./install.sh
-```
-
-It works the same way. It ignores any local `venv/` and creates its own under `~/.local/share/smart-password-manager/venv/`.
-
----
-
-### Uninstall
+### Removal
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/smartlegionlab/smart-password-manager-desktop/master/uninstall.sh | bash
 ```
 
-**What the uninstaller removes:**
-- `~/.local/share/smart-password-manager/` - the application and its venv
-- `~/.local/share/applications/smart-password-manager.desktop` - the menu entry
-- `~/Desktop/smart-password-manager.desktop` - the Desktop shortcut (if present)
+The uninstaller stops running instances and removes the application directory,
+the launcher, the menu entry and the desktop shortcut. Password metadata in
+`~/.config/smart_password_manager` is kept. Add `--purge` to remove it as well.
 
-**What the uninstaller never touches:**
-- `~/.config/smart_password_manager/passwords.json` - your password metadata.
-  It is your data. Only you decide what to do with it.
-
-If you want to remove your data as well, run after uninstall:
+### From source
 
 ```bash
-rm -rf ~/.config/smart_password_manager
+git clone https://github.com/smartlegionlab/smart-password-manager-desktop.git
+cd smart-password-manager-desktop
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+This is a desktop application, not a library: it is not installed with
+`pip install .` and is not published to PyPI. `./install.sh` works from a local
+checkout as well: the script detects its own directory and installs from it
+instead of cloning.
+
+### Paths
+
+| Item                      | Path                                                            |
+|---------------------------|-----------------------------------------------------------------|
+| Application files         | `~/.local/share/smart-password-manager/`                        |
+| Virtual environment       | `~/.local/share/smart-password-manager/venv/`                   |
+| Launcher                  | `~/.local/bin/smart-password-manager`                           |
+| Application menu entry    | `~/.local/share/applications/smart-password-manager.desktop`    |
+| Desktop shortcut (opt-in) | `~/Desktop/smart-password-manager.desktop`                      |
+| Password metadata         | `~/.config/smart_password_manager/passwords.json`               |
+
+---
+
+## Running
+
+```bash
+python app.py
+```
+
+The storage directory `~/.config/smart_password_manager` and the storage file
+are created on first write. The file is written by the storage layer of
+`smartpasslib` as indented JSON. A corrupted file is reported on load and
+treated as empty, so keep an export as a backup.
+
+---
+
+## Usage
+
+1. `Add`: enter a description, the secret phrase and the password length. The
+   generated password is shown and can be copied.
+2. `Get`: select a row, enter the secret phrase. The password is rebuilt and can
+   be copied.
+3. `Edit`: change the description or the length. A length change produces a
+   different password.
+4. `Delete`: remove the record. The password stays reproducible as long as the
+   secret phrase is known.
+5. `Export` and `Import`: move records between devices as JSON. The file name is
+   generated with a timestamp, the format can be readable or minified.
+6. `QR`: show a single record as a compact payload for the Android application.
+7. `Tools -> Create Desktop Shortcut...`: create or remove a launcher that points
+   to the running copy of the application.
+
+### Keyboard shortcuts
+
+| Shortcut       | Action                             |
+|----------------|------------------------------------|
+| `F1`           | Help                               |
+| `Ctrl+Q`       | Exit                               |
+| `Ctrl+N`       | Create new password                |
+| `Ctrl+/`       | Keyboard shortcuts                 |
+| `Ctrl+A`       | About                              |
+| `Ctrl+I`       | Import passwords                   |
+| `Ctrl+E`       | Export passwords                   |
+| `Ctrl+R`       | QR code for the selected password  |
+| `Ctrl+G`       | Get password                       |
+| `Ctrl+Shift+E` | Edit password                      |
+| `Del`          | Delete password                    |
+| `Ctrl+D`       | Disclaimer                         |
+| `Ctrl+L`       | License                            |
+| `Ctrl+Alt+S`   | Create desktop shortcut            |
+| `F5`           | Refresh list                       |
+| `Enter`        | Get password for the selected row  |
+
+### Context menu
+
+Right click on a row: `Get Password`, `Edit Metadata`, `Show QR Code`,
+`Delete Entry`.
+
+---
+
+## Desktop integration
+
+The application menu entry is created by `install.sh`. The in-app dialog
+(`Tools -> Create Desktop Shortcut...`, `Ctrl+Alt+S`) is useful when the
+application runs from a working copy: the generated entry points to the running
+instance instead of `~/.local/share/`.
+
+- The entry carries the marker `X-Smart-Password-Manager-Generated=true`.
+- The dialog creates entries for the application menu and for the Desktop, and
+  removes entries that carry the marker. Entries created by the installer are
+  not removed by the dialog.
+- After creation the desktop database is refreshed with
+  `update-desktop-database` when the tool is available.
+- On GNOME a desktop shortcut may show an "Unsecured Application Launcher"
+  warning. Right click and choose "Allow Launching" once.
+
+---
+
+## Encoding core
+
+The derivation is done by `smartpasslib`.
+
+```python
+from smartpasslib import SmartPasswordMaster
+
+public_key = SmartPasswordMaster.generate_public_key(secret="RiverStone-Lantern-42")
+password = SmartPasswordMaster.generate_smart_password(secret="RiverStone-Lantern-42", length=20)
+
+assert SmartPasswordMaster.check_public_key("RiverStone-Lantern-42", public_key)
+```
+
+The record model and the storage layer of the application keep the public key,
+the description and the length. Restoration derives the public key again and
+compares it with the stored one before the password is rebuilt.
+
+```python
+from smartpasslib import SmartPassword
+
+record = SmartPassword(public_key=public_key, description="GitHub", length=20)
 ```
 
 ---
 
-### Installation Paths
+## Verification rules
 
-| Item                           | Path                                                          |
-|--------------------------------|---------------------------------------------------------------|
-| Application files              | `~/.local/share/smart-password-manager/`                      |
-| Virtual environment            | `~/.local/share/smart-password-manager/venv/`                 |
-| Application menu entry         | `~/.local/share/applications/smart-password-manager.desktop`  |
-| Desktop shortcut (opt-in)      | `~/Desktop/smart-password-manager.desktop`                    |
-| User data (passwords metadata) | `~/.config/smart_password_manager/passwords.json`             |
+- The public key is derived and compared with the stored one before any
+  restoration. A mismatch produces no password.
+- A description change never touches the public key.
+- Import does not overwrite an existing record with the same public key.
+- The length is validated against the supported range on every load.
 
 ---
 
-## Quick Usage Guide
+## Security notes
 
-### Creating Your First Password
-1. Click **Add** button
-2. Enter service description (e.g., "GitHub Account")
-3. Enter your secret phrase (minimum 12 characters, never stored)
-   - Good examples: `"MyStrongSecretPhrase2026!"` or `"P@ssw0rd!LongSecret"`
-4. Set password length (12-100 characters, 16-24 recommended)
-5. Click **Create Password** - password appears for copying
-
-### Retrieving a Password
-1. Find service in table
-2. Click **Get** button
-3. Enter your secret phrase
-4. Password regenerates identically for copying
-
-### Editing Password Metadata
-1. Click **Edit** button next to password
-2. Update description or change length
-3. Receive warning if changing length
-4. Confirm changes
-
-### Deleting an Entry
-1. Click **Delete** button
-2. Confirm deletion
-3. Only metadata removed - password can be recreated
-
-### Exporting Passwords
-1. Go to **File → Export → Export passwords...**
-2. Choose export format (readable or minified JSON)
-3. Select location (filename is auto-generated with timestamp: `passwords_export_YYYYMMDD_HHMMSS.json`)
-4. You can rename the file if needed
-5. Click **Export**
-
-**Note**: Auto-generated timestamps prevent accidental file overwrites when exporting multiple times to the same folder.
-
-### Importing Passwords
-1. Go to **File → Import → Import passwords...**
-2. Select previously exported JSON file
-3. Review import summary
-4. Click **OK** to refresh the view
+- There is no recovery mechanism. A lost secret phrase means a lost password.
+- A single secret phrase can protect many records; each record stores its own
+  public key together with the description and the length.
+- A weak secret phrase allows offline verification of guesses against the public
+  key. Use a long phrase, never a dictionary word.
+- A leaked storage file does not reveal a password, but it reveals the length
+  and allows offline guessing. Export the storage file as a backup and store it
+  as private metadata.
+- Test restoration on a non essential account before production use.
 
 ---
 
-## Core Components
+## Development
 
-### Main Interface Features
-
-**Password Table:**
-- **Description**: Service name or account identifier
-- **Length**: Password character count
-- **QR**: Generate QR code for mobile import
-- **Get**: Regenerate password with secret phrase
-- **Edit**: Modify description and length
-- **Delete**: Remove entry (metadata only)
-
-**Action Buttons:**
-- **Add**: Create new password entry
-- **Help**: Detailed usage instructions
-- **Exit**: Close application with confirmation
-
-**Security Features:**
-- Secret phrase hidden by default
-- Show/hide toggle for verification
-- Copy to clipboard with visual feedback
-- No internet connectivity required
-
----
-
-### Desktop Integration (Linux)
-
-> **Note:** If you installed the app via `install.sh`, the application menu
-> entry is already created automatically. The in-app option described below
-> is useful when you run the app manually from a custom location, or when
-> you want to add a Desktop shortcut on demand. It is also the recommended
-> way for development: it creates a shortcut pointing to the **currently
-> running instance** (your working copy), not to a copy under
-> `~/.local/share/`.
-
-**Creating Application Shortcuts:**
-
-The application allows you to create desktop entries directly from the menu:
-
-1. **Go to File → Create Desktop Entry**
-2. **Choose locations:**
-   - ✓ Application Menu (`~/.local/share/applications/`) - adds to system app menu
-   - □ Desktop (`~/Desktop/`) - creates shortcut on desktop
-3. **Click "Create Entry"**
-
-**What happens:**
-- Creates `.desktop` file(s) with proper configuration
-- Sets executable permissions automatically
-- Uses application icon if available
-
-**After creation:**
-- **Application Menu**: Log out and back in (or restart desktop) for entry to appear
-- **Desktop shortcut**: May show "Unsecured Application Launcher" warning
-  - Right-click on shortcut → "Allow Launching" or "Trust"
-  - This is a one-time security confirmation
-
-**Note:** This feature is only available on Linux systems with desktop environments that support `.desktop` files (GNOME, KDE, XFCE, etc.).
-
----
-
-### QR Code Export to Mobile
-
-The application allows you to export password metadata to the **Smart Password Manager Android** app via QR code:
-
-**How to use:**
-1. Select any password in the table
-2. Click the **QR** button, press **Ctrl+R**, or right-click and choose **Show QR Code**
-3. A dialog with QR code will appear containing the password metadata
-4. Open the Android app and scan the QR code
-5. The password entry will be automatically added to your mobile device
-
-**What's included in QR:**
-- Password length
-- Public verification key
-
-**What's NOT included:**
-- Password description
-- Your secret phrase (never leaves your device)
-- The actual password
-- Any sensitive information
-
-**Security Note:** QR codes contain only metadata that is already stored locally. Your secret phrase and actual passwords are never embedded in QR codes.
-
----
-
-### Keyboard Shortcuts
-
-| Shortcut       | Action                                |
-|----------------|---------------------------------------|
-| `F1`           | Show help                             |
-| `Ctrl+Q`       | Exit application                      |
-| `Ctrl+N`       | Create new password                   |
-| `Ctrl+/`       | Keyboard shortcuts                    |
-| `Ctrl+A`       | About                                 |
-| `Ctrl+I`       | Import passwords                      |
-| `Ctrl+E`       | Export passwords                      |
-| `Ctrl+R`       | Show QR code for selected password    |
-| `Ctrl+G`       | Get password                          |
-| `Ctrl+Shift+E` | Edit password                         |
-| `Del`          | Delete password                       |
-| `Ctrl+D`       | Show disclaimer                       |
-| `Ctrl+L`       | Show license                          |
-| `Ctrl+Alt+S`   | Create desktop shortcut               |
-| `F5`           | Refresh list                          |
-| `Enter`        | Get password (when item selected)     |
-
-### Context Menu
-
-Right-click on any password row to access a context menu with all actions:
-
-| Menu Item     | Action           | Description                   | Shortcuts      |
-|---------------|------------------|-------------------------------|----------------|
-| Get Password  | One-click access | Generate and display password | `Ctrl+G`       |
-| Edit Metadata | Quick edit       | Modify description or length  | `Ctrl+Shift+E` |
-| Show QR Code  | QR generation    | Export metadata to mobile     | `Ctrl+R`       |
-| Delete Entry  | Direct deletion  | Remove password metadata      | `Del`          |
-
-This provides an alternative to the table buttons for users who prefer context menus, while keeping the buttons for quick one-click access.
-
----
-
-### Dialogs Overview
-
-**Password Creation Dialog:**
-- Service description input
-- Secret phrase entry (hidden/shown)
-- Password length selector (12-100 characters)
-- Grouped sections for clear organization
-
-**Secret Entry Dialog:**
-- Service-specific prompts
-- Hidden secret input
-- Show/hide toggle
-- Context-aware instructions
-
-**Edit Metadata Dialog:**
-- Description editing
-- Length adjustment with warnings
-- Visual feedback for changes
-- Clear explanation of effects
-
-**Password Display Dialog:**
-- Generated password display
-- Copy to clipboard button
-- Service description header
-- Security notes and reminders
-
-**Export/Import Dialog:**
-- File selection with browse button
-- Format options (pretty/minified JSON)
-- Metadata inclusion toggle
-- Import warnings and statistics
-
-**QR Dialog:**
-- QR code generation for selected password
-- Compact JSON format with length, public key
-- Copy JSON to clipboard button
-- Link to Android app for scanning
-- White background with high contrast for easy scanning
-
----
-
-## Advanced Usage
-
-### Password Management Strategy
-
-**For Multiple Accounts:**
-```plaintext
-Description Examples:
-- GitHub Personal Account
-- Work Email - Office 365
-- Banking Portal - Chase
-- Social Media - Twitter
-- Cloud Storage - Dropbox
-
-Length Strategy:
-- Critical accounts: 20-24 characters
-- Important accounts: 16-20 characters
-- General accounts: 12-16 characters
+```bash
+pip install -r requirements.txt
+python -m pytest -q
 ```
 
-### Secret Phrase Management
-
-**Your secret phrase is the only key to all your passwords. Keep it safe, keep it secret.**
-
-#### Minimum Requirements (enforced by the app):
-- **At least 12 characters** - shorter secrets are not accepted
-- **Case-sensitive** - "MySecret" and "mysecret" are different
-
-#### Strong Secret Examples:
-```
-✅ "MyStrongSecretPhrase2026!"   - mixed case + numbers + symbols
-✅ "P@ssw0rd!LongSecret"         - special chars + numbers + length
-✅ "КотБегемот2026НаДиете"       - Cyrillic + numbers
-✅ "Correct-Horse-Battery-42"    - memorable phrase with separator
-```
-
-#### Weak Secret Examples (avoid):
-```
-❌ "password"                    - dictionary word, too short
-❌ "1234567890"                  - only digits, too short
-❌ "qwerty123"                   - keyboard pattern
-❌ "mysecret"                    - common phrase, too short
-```
-
-#### Best Practices:
-1. **Unique per service** - Different secret for each account type
-2. **Memorable but complex** - Phrases you can remember
-3. **Case-sensitive** - exact case matching is enforced
-4. **No digital storage** - Keep only in memory
-5. **Backup plan** - Physical written backup in secure location
-6. **Export regularly** - Backup metadata after adding new passwords
-
-### Decentralized Nature
-
-**There is no "forgot password" button.** This is by design:
-
-- No central server can reset your passwords
-- No support team can recover your access
-- Your secret phrase is the ONLY key
-
-**This is the price of true decentralization** - you are completely in control.
-
-### Editing Strategy
-
-**When to Edit:**
-- Update service name after rebranding
-- Change length for increased security
-- Fix typos in descriptions
-- Consolidate similar accounts
-
-**Length Change Effects:**
-- Increasing length: Password extended with new characters
-- Decreasing length: Password truncated (first N characters kept)
-- Consistency: First characters remain the same
-
-### Backup Strategy
-
-**Recommended workflow:**
-1. Export metadata after adding new passwords
-2. Store exports in secure, encrypted location
-3. Keep exports across different machines for synchronization
-4. Test import on a separate machine before relying on backups
+The GUI tests run headless with `QT_QPA_PLATFORM=offscreen`. All tests use
+temporary directories, the real `~/.config/smart_password_manager` is never
+read, written or removed.
 
 ---
 
@@ -584,76 +294,30 @@ Length Strategy:
 
 [Smart Passwords Ecosystem](https://smartlegionlab.github.io/ecosystems/smart-passwords-ecosystem.html)
 
-**Core Libraries:**
-- **[smartpasslib](https://github.com/smartlegionlab/smartpasslib)** - Python
-- **[smartpasslib-rs](https://github.com/smartlegionlab/smartpasslib-rs)** - Rust
-- **[smartpasslib-js](https://github.com/smartlegionlab/smartpasslib-js)** - JavaScript
-- **[smartpasslib-kotlin](https://github.com/smartlegionlab/smartpasslib-kotlin)** - Kotlin
-- **[smartpasslib-go](https://github.com/smartlegionlab/smartpasslib-go)** - Go
-- **[smartpasslib-csharp](https://github.com/smartlegionlab/smartpasslib-csharp)** - C#
+Core libraries: [smartpasslib](https://github.com/smartlegionlab/smartpasslib),
+[smartpasslib-rs](https://github.com/smartlegionlab/smartpasslib-rs),
+[smartpasslib-js](https://github.com/smartlegionlab/smartpasslib-js),
+[smartpasslib-kotlin](https://github.com/smartlegionlab/smartpasslib-kotlin),
+[smartpasslib-go](https://github.com/smartlegionlab/smartpasslib-go),
+[smartpasslib-csharp](https://github.com/smartlegionlab/smartpasslib-csharp).
 
-**CLI Applications:**
-- **[CLI Smart Password Manager (Python)](https://github.com/smartlegionlab/clipassman)**
-- **[CLI Smart Password Generator (Python)](https://github.com/smartlegionlab/clipassgen)**
-- **[CLI Smart Password Manager (C#)](https://github.com/smartlegionlab/SmartPasswordManagerCsharpCli)**
-- **[CLI Smart Password Generator (C#)](https://github.com/smartlegionlab/SmartPasswordGeneratorCsharpCli)**
-- **[CLI Smart Password Manager (Rust)](https://github.com/smartlegionlab/smart-password-manager-cli-rs)**
+Related applications:
 
-**Desktop Applications:**
-- **[Desktop Smart Password Manager (Python)](https://github.com/smartlegionlab/smart-password-manager-desktop)** (this)
-- **[Desktop Smart Password Manager (C#)](https://github.com/smartlegionlab/SmartPasswordManagerCsharpDesktop)**
-- **[Desktop Smart Password Manager (Rust, GUI)](https://github.com/smartlegionlab/smart-password-manager-gui-rs)**
-- **[Desktop Smart Password Manager (Rust, TUI)](https://github.com/smartlegionlab/smart-password-manager-tui-rs)**
+- [Smart Token Manager](https://github.com/smartlegionlab/smart-token-manager) - tokens and secrets
+- [Web Smart Password Manager](https://github.com/smartlegionlab/smart-password-manager-web)
+- [Android Smart Password Manager](https://github.com/smartlegionlab/smart-password-manager-android)
+- [CLI Smart Password Manager (Python)](https://github.com/smartlegionlab/clipassman)
+- [CLI Smart Password Generator (Python)](https://github.com/smartlegionlab/clipassgen)
+- [Desktop Smart Password Manager (C#)](https://github.com/smartlegionlab/SmartPasswordManagerCsharpDesktop)
+- [Desktop Smart Password Manager (Rust, GUI)](https://github.com/smartlegionlab/smart-password-manager-gui-rs)
+- [Desktop Smart Password Manager (Rust, TUI)](https://github.com/smartlegionlab/smart-password-manager-tui-rs)
 
-**Other:**
-- **[Web Smart Password Manager](https://github.com/smartlegionlab/smart-password-manager-web)**
-- **[Android Smart Password Manager](https://github.com/smartlegionlab/smart-password-manager-android)**
-
-### Data Compatibility
-- Uses same `~/.config/smart_password_manager/passwords.json` format as CLI tools
-- Export files compatible across all ecosystem tools
-- Consistent cryptographic operations across platforms
-
----
-
-## Security Warnings
-
-### Secret Phrase Security
-
-**Your secret phrase is the cryptographic master key**
-
-1. **Permanent data loss**: Lost secret phrase = irreversible loss of all derived passwords
-2. **No recovery mechanisms**: No password recovery, no secret reset, no administrative override
-3. **Deterministic generation**: Identical input (secret + length) = identical output (password)
-4. **Single point of failure**: Secret phrase is the sole authentication factor for all passwords
-5. **Secure storage required**: Digital storage of secret phrases is prohibited
-
-**Critical**: Test password regeneration with non-essential accounts before production use
-
-### Secret Phrase Strength
-
-**The security of your passwords depends entirely on your secret phrase.**
-
-- **Minimum 12 characters** is enforced by the application
-- Short secrets (under 12 chars) are **automatically rejected**
-- Weak secrets like "password123" or "qwerty" will be rejected
-- Use a mix of: uppercase, lowercase, numbers, symbols
-- A 12-character secret with diverse character types provides **practical brute-force immunity**
-
-**Remember:** The app cannot recover your secret phrase. If you lose it, all passwords are permanently lost.
-
-### Export/Import Security Notes
-
-- Export files contain ONLY metadata (public keys, descriptions, lengths)
-- No passwords or secret phrases are ever exported
-- Export files are plain JSON - store them securely
-- Treat exported metadata as sensitive information
+The storage format is shared with the CLI tools of the ecosystem, export files
+are compatible across the tools.
 
 ---
 
 ## Interface
-
-![Main Interface 1](https://github.com/smartlegionlab/smart-password-manager-desktop/raw/master/data/images/smartpassman1.png)
 
 ![Main Interface 2](https://github.com/smartlegionlab/smart-password-manager-desktop/raw/master/data/images/smartpassman2.png)
 
@@ -663,21 +327,18 @@ Length Strategy:
 
 ---
 
+## Disclaimer
+
+By using this software, you agree to the full disclaimer terms.
+
+Summary: software is provided "AS IS" without warranty. You assume all risks.
+
+Full legal disclaimer: [DISCLAIMER.md](https://github.com/smartlegionlab/smart-password-manager-desktop/blob/master/DISCLAIMER.md)
+
+---
+
 ## License
 
-**[BSD 3-Clause License](https://github.com/smartlegionlab/smart-password-manager-desktop/blob/master/LICENSE)**
+BSD 3-Clause License. See [LICENSE](LICENSE).
 
-Copyright (©) 2026, [Alexander Suvorov](https://github.com/smartlegionlab)
-
----
-
-## Support
-
-- **Desktop Manager Issues**: [GitHub Issues](https://github.com/smartlegionlab/smart-password-manager-desktop/issues)
-- **Core Library Issues**: [smartpasslib Issues](https://github.com/smartlegionlab/smartpasslib/issues)
-- **Documentation**: Inline help and this README
-
-**Note**: Always test password generation with non-essential accounts first. Implementation security depends on proper usage.
-
----
-
+Copyright (c) 2026, Alexander Suvorov

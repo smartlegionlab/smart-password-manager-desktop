@@ -2,7 +2,6 @@
 from PyQt5.QtWidgets import QLabel, QPushButton, QVBoxLayout, QLineEdit, QTextEdit, QDialog, QHBoxLayout, QGroupBox
 from PyQt5.QtCore import Qt
 
-from smart_password_manager.ui.styles.secret_input_dialog_styles import SecretInputDialogStyles
 from smart_password_manager.ui.styles.theme_manager import ThemeManager
 
 
@@ -13,7 +12,6 @@ class GetPasswordDialog(QDialog):
         self.setMinimumWidth(450)
         self.setMaximumWidth(550)
 
-        self.styles = SecretInputDialogStyles()
         self.description = description
 
         self.setStyleSheet(
