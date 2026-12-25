@@ -1,9 +1,17 @@
 # Copyright (©) 2026, Alexander Suvorov. All rights reserved.
+import hashlib
+
 from PyQt5.QtWidgets import QApplication, QLabel, QPushButton, QVBoxLayout, QTextEdit, QDialog, QHBoxLayout, QGroupBox
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QTimer
 
 from smart_password_manager.ui.styles.password_display_dialog_styles import PasswordDisplayDialogStyles
 from smart_password_manager.ui.styles.theme_manager import ThemeManager
+
+
+def _clear_clipboard_if_matches(digest):
+    clipboard = QApplication.clipboard()
+    if hashlib.sha256(clipboard.text().encode('utf-8')).hexdigest() == digest:
+        clipboard.clear()
 
 
 class PasswordDisplayDialog(QDialog):
@@ -83,7 +91,8 @@ class PasswordDisplayDialog(QDialog):
 
         note = QLabel(
             "<i>Note: This password is generated deterministically from your secret phrase. "
-            "It's not stored anywhere - regenerate it when needed.</i>"
+            "It's not stored anywhere - regenerate it when needed. "
+            "The clipboard copy is cleared automatically after 30 seconds.</i>"
         )
         note.setWordWrap(True)
         note.setStyleSheet(self.styles.note_style)
@@ -96,9 +105,16 @@ class PasswordDisplayDialog(QDialog):
         self.close_button.setStyleSheet(ThemeManager.get_button_style('primary'))
         self.layout.addWidget(self.close_button, alignment=Qt.AlignmentFlag.AlignCenter)
 
+        self.copy_timer = QTimer(self)
+        self.copy_timer.setSingleShot(True)
+        self.copy_timer.timeout.connect(self.reset_copy_button)
+
     def copy_password(self):
         clipboard = QApplication.clipboard()
-        clipboard.setText(self.password_display.toPlainText())
+        password = self.password_display.toPlainText()
+        clipboard.setText(password)
+        digest = hashlib.sha256(password.encode('utf-8')).hexdigest()
+        QTimer.singleShot(30000, lambda: _clear_clipboard_if_matches(digest))
         self.copy_button.setText("Copied")
         self.copy_button.setStyleSheet(self.styles.copy_button_style)
 
@@ -108,5 +124,8 @@ class PasswordDisplayDialog(QDialog):
         if main_window:
             main_window.show_status_message('Password copied to clipboard', 2000)
 
-        from threading import Timer
-        Timer(1.5, lambda: self.copy_button.setText("Copy to Clipboard")).start()
+        self.copy_timer.start(1500)
+
+    def reset_copy_button(self):
+        self.copy_button.setText("Copy to Clipboard")
+        self.copy_button.setStyleSheet(ThemeManager.get_button_style('success'))
