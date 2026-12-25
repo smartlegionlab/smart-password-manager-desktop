@@ -16,8 +16,8 @@
 
 **Decentralized by Design**: Unlike traditional password managers that keep an encrypted vault, Smart
 Password Manager has nothing to encrypt and nothing to leak. Passwords and secret phrases are never
-stored, never cached and never encrypted, not even locally. They are generated on the fly from the secret
-phrase on every request - **no cloud, no database, no third party**.
+stored and never written to disk. They exist in memory while a dialog is open and are generated on the
+fly from the secret phrase on every request - **no cloud, no database, no third party**.
 
 The storage file holds metadata only: the description, the length and the public verification key of the
 secret phrase. That data is safe by itself: it contains no password, no secret phrase and no reversible
@@ -84,6 +84,10 @@ The same regeneration model is implemented for API tokens and similar secrets in
 - **No Third Party**: You control your secrets completely
 - **Deterministic Security**: Same secret + length = same password, always
 - **Metadata Separation**: Only non-sensitive data is stored, separately from verification
+- **Restricted Storage**: The metadata directory is created with mode `0700` and the storage file with
+  mode `0600`, so other local users cannot read descriptions or public keys
+- **Clipboard Hygiene**: A copied password is removed from the clipboard after 30 seconds if it was not
+  replaced in the meantime. Desktop clipboard managers may still keep their own history
 - **Local Processing**: No data leaves your computer
 - **No Recovery Backdoors**: Lost secret = permanently lost access (by design)
 
@@ -152,7 +156,9 @@ Configuration files are stored in:
 | Linux    | `~/.config/smart_password_manager/passwords.json`                 |
 
 This is the only file the application writes. It contains metadata only, no
-passwords and no secret phrases.
+passwords and no secret phrases. The application sets mode `0700` on
+`~/.config/smart_password_manager` and mode `0600` on `passwords.json` at
+startup, including files created by earlier versions.
 
 ---
 
@@ -171,7 +177,7 @@ Choose one. They are not meant to be combined.
 
 Use this if you just want to try the app or run it manually from a folder.
 
-**Requirements:** Python 3.8+, git.
+**Requirements:** Python 3.10+, git.
 
 ```bash
 git clone https://github.com/smartlegionlab/smart-password-manager-desktop.git
@@ -198,7 +204,7 @@ Nothing is installed system-wide. The app runs from this folder.
 
 Use this if you want the app in your application menu.
 
-**Requirements:** Python 3.8+, git, curl, Linux desktop with `.desktop` support.
+**Requirements:** Python 3.10+, git, curl, Linux desktop with `.desktop` support.
 
 #### One-command install
 
@@ -686,8 +692,9 @@ Length Strategy:
 - Short secrets (under 12 chars) are **automatically rejected**
 - Only the length is enforced: "password1234" passes the check but is a weak phrase
 - Use a mix of: uppercase, lowercase, numbers, symbols
-- A 12-character secret with diverse character types provides **practical brute-force immunity**; a
-  longer phrase is stronger
+- The minimum length is not an entropy guarantee. The public key allows offline
+  verification of guesses, so use a long unique phrase rather than a short
+  human-memorable one
 
 **Remember:** The app cannot recover your secret phrase. If you lose it, all passwords are permanently lost.
 
@@ -696,6 +703,7 @@ Length Strategy:
 - Export files contain ONLY metadata (public keys, descriptions, lengths)
 - No passwords or secret phrases are ever exported
 - Export files are plain JSON and are not encrypted, they hold nothing secret
+- Export files are written with mode `0600` and still contain private metadata
 - A QR payload carries metadata only, the secret phrase is never embedded in it
 - Exported metadata is still private information: it shows which services you use
   and allows offline verification of guesses against the public key
