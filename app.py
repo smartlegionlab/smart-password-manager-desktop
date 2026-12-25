@@ -1,4 +1,5 @@
 # Copyright (©) 2026, Alexander Suvorov. All rights reserved.
+import os
 import sys
 
 from PyQt5.QtWidgets import QApplication
@@ -46,6 +47,7 @@ def build_stylesheet():
 
 
 def main():
+    os.umask(0o077)
     app = QApplication(sys.argv)
     app.setStyle('Fusion')
     app.setApplicationName('Smart Password Manager')

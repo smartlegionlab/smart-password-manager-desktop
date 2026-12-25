@@ -9,6 +9,7 @@ from PyQt5.QtCore import Qt, QUrl
 from smartpasslib import SmartPasswordManager, SmartPassword, SmartPasswordMaster
 
 from smart_password_manager.core.configs.main_window_config import MainWindowConfig
+from smart_password_manager.core.storage_security import secure_storage_permissions
 from smart_password_manager.ui.dialogs.edit_password_dialog import EditPasswordDialog
 from smart_password_manager.ui.dialogs.add_password_dialog import AddPasswordDialog
 from smart_password_manager.ui.dialogs.display_password_dialog import PasswordDisplayDialog
@@ -23,6 +24,7 @@ class MainWindow(QMainWindow):
         super().__init__(parent)
         self.config = MainWindowConfig()
         self.smart_pass_man = SmartPasswordManager()
+        secure_storage_permissions(self.smart_pass_man.file_path)
         self.setWindowTitle(f'{self.config.app_name}')
         self.resize(800, 600)
 
