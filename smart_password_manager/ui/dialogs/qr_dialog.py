@@ -3,7 +3,7 @@ import json
 import qrcode
 from PyQt5.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QApplication, QTextEdit
 from PyQt5.QtGui import QPixmap, QFont
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QTimer
 from PyQt5.QtGui import QImage
 
 from smart_password_manager.ui.styles.theme_manager import ThemeManager
@@ -31,6 +31,10 @@ class QRDialog(QDialog):
 
         self.setup_ui()
         self.center_dialog()
+
+        self.copy_timer = QTimer(self)
+        self.copy_timer.setSingleShot(True)
+        self.copy_timer.timeout.connect(self.reset_copy_button)
 
     def setup_ui(self):
         layout = QVBoxLayout(self)
@@ -167,14 +171,14 @@ class QRDialog(QDialog):
         clipboard = QApplication.clipboard()
         clipboard.setText(json.dumps(self.qr_data, separators=(',', ':')))
 
-        original_text = self.copy_btn.text()
         self.copy_btn.setText("Copied")
-
-        from threading import Timer
-        Timer(1.5, lambda: self.copy_btn.setText(original_text)).start()
+        self.copy_timer.start(1500)
 
         if self.parent() and hasattr(self.parent(), 'show_status_message'):
             self.parent().show_status_message("QR data copied to clipboard", 2000)
+
+    def reset_copy_button(self):
+        self.copy_btn.setText("Copy JSON")
 
     def copy_description(self):
         clipboard = QApplication.clipboard()
