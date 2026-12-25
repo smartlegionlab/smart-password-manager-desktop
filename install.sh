@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+if [ -z "${HOME:-}" ] || [ "$HOME" = "/" ] || [ ! -d "$HOME" ]; then
+    echo "HOME is not set or is not a valid directory." >&2
+    exit 1
+fi
+
 REPO_URL="https://github.com/smartlegionlab/smart-password-manager-desktop.git"
 APP_NAME="Smart Password Manager"
 APP_ID="smart-password-manager"
@@ -53,6 +58,10 @@ if ! command -v python3 >/dev/null 2>&1; then
     error "python3 is required but not installed."
     exit 1
 fi
+if ! python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)'; then
+    error "Python 3.10 or newer is required."
+    exit 1
+fi
 PY_VER="$(python3 --version 2>&1)"
 info "Found: $PY_VER"
 
@@ -85,6 +94,13 @@ cleanup_source() {
 trap 'cleanup_source; error "Installation aborted"; exit 1' ERR
 
 step "Preparing install directory..."
+case "$INSTALL_DIR" in
+    "$HOME/.local/share/$APP_ID") ;;
+    *)
+        error "Unsafe install directory: $INSTALL_DIR"
+        exit 1
+        ;;
+esac
 if [ -d "$INSTALL_DIR" ]; then
     warn "Existing install found - removing it first."
     rm -rf "$INSTALL_DIR"

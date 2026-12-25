@@ -1,6 +1,11 @@
 #!/bin/bash
 set -e
 
+if [ -z "${HOME:-}" ] || [ "$HOME" = "/" ] || [ ! -d "$HOME" ]; then
+    echo "HOME is not set or is not a valid directory." >&2
+    exit 1
+fi
+
 APP_NAME="Smart Password Manager"
 APP_ID="smart-password-manager"
 INSTALL_DIR="$HOME/.local/share/$APP_ID"
@@ -21,6 +26,7 @@ NC='\033[0m'
 
 info()  { echo -e "${GREEN}==>${NC} $*"; }
 warn()  { echo -e "${YELLOW}==>${NC} $*"; }
+error() { echo -e "${RED}==>${NC} $*" >&2; }
 step()  { echo -e "${BOLD}${BLUE}[*]${NC} $*"; }
 
 echo ""
@@ -42,9 +48,19 @@ echo "  $USER_DATA_FILE"
 echo ""
 
 step "Stopping running instances..."
-pkill -f "$INSTALL_DIR/app.py" >/dev/null 2>&1 || true
+ps -eo pid=,args= 2>/dev/null | awk -v t="$INSTALL_DIR/app.py" 'index($0, t) {print $1}' | while read -r pid; do
+    [ -n "$pid" ] || continue
+    kill "$pid" 2>/dev/null || true
+done
 
 step "Removing application files..."
+case "$INSTALL_DIR" in
+    "$HOME/.local/share/$APP_ID") ;;
+    *)
+        error "Unsafe install directory: $INSTALL_DIR"
+        exit 1
+        ;;
+esac
 if [ -d "$INSTALL_DIR" ]; then
     rm -rf "$INSTALL_DIR"
     info "Removed: $INSTALL_DIR"
