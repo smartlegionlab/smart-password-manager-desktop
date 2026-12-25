@@ -289,11 +289,9 @@ class MainWindow(QMainWindow):
         if not item:
             return
 
-        row = item.row()
-        if row < 0 or row >= len(self.all_passwords):
+        public_key = item.data(Qt.UserRole)
+        if not public_key:
             return
-
-        public_key = self.all_passwords[row].public_key
 
         context_menu = QMenu(self)
 
@@ -314,9 +312,10 @@ class MainWindow(QMainWindow):
         context_menu.exec_(self.table_widget.viewport().mapToGlobal(position))
 
     def _get_public_key_for_row(self, row):
-        if row < 0 or row >= len(self.all_passwords):
+        item = self.table_widget.item(row, 0)
+        if not item:
             return None
-        return self.all_passwords[row].public_key
+        return item.data(Qt.UserRole)
 
     def get_password_for_selected_row(self):
         current_row = self.table_widget.currentRow()
@@ -382,6 +381,7 @@ class MainWindow(QMainWindow):
 
         for row, pwd in enumerate(filtered):
             desc_item = QTableWidgetItem(pwd.description)
+            desc_item.setData(Qt.UserRole, pwd.public_key)
             self.table_widget.setItem(row, 0, desc_item)
 
             length_item = QTableWidgetItem(f"{pwd.length} chars")
@@ -826,104 +826,105 @@ class MainWindow(QMainWindow):
         return -1
 
     def remove_password(self, public_key):
-        row = self.find_row_by_public_key(public_key)
-        if row != -1:
-            description = self.table_widget.item(row, 0).text()
+        smart_password = self.smart_pass_man.get_smart_password(public_key)
+        if smart_password is None:
+            return
+        description = smart_password.description
 
-            dialog = QDialog(self)
-            dialog.setWindowTitle("Confirm Deletion")
-            dialog.setMinimumWidth(450)
-            dialog.setMaximumWidth(550)
-            dialog.setModal(True)
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Confirm Deletion")
+        dialog.setMinimumWidth(450)
+        dialog.setMaximumWidth(550)
+        dialog.setModal(True)
 
-            dialog.setStyleSheet(f"""
-                QDialog {{
-                    background-color: {ThemeManager.COLORS['bg_dark']};
-                }}
-            """)
+        dialog.setStyleSheet(f"""
+            QDialog {{
+                background-color: {ThemeManager.COLORS['bg_dark']};
+            }}
+        """)
 
-            layout = QVBoxLayout(dialog)
-            layout.setSpacing(15)
+        layout = QVBoxLayout(dialog)
+        layout.setSpacing(15)
 
-            title_label = QLabel("Delete Password Entry")
-            title_font = QFont()
-            title_font.setPointSize(14)
-            title_font.setBold(True)
-            title_label.setFont(title_font)
-            title_label.setStyleSheet(f"color: {ThemeManager.COLORS['danger']};")
-            title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            layout.addWidget(title_label)
+        title_label = QLabel("Delete Password Entry")
+        title_font = QFont()
+        title_font.setPointSize(14)
+        title_font.setBold(True)
+        title_label.setFont(title_font)
+        title_label.setStyleSheet(f"color: {ThemeManager.COLORS['danger']};")
+        title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(title_label)
 
-            info_label = QLabel(
-                "This will delete the password metadata. The actual password can still be "
-                "recreated if you remember your secret phrase."
+        info_label = QLabel(
+            "This will delete the password metadata. The actual password can still be "
+            "recreated if you remember your secret phrase."
+        )
+        info_label.setWordWrap(True)
+        info_label.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']};")
+        layout.addWidget(info_label)
+
+        desc_group = QGroupBox("Password Description")
+        desc_layout = QVBoxLayout()
+
+        desc_text = QTextEdit()
+        desc_text.setPlainText(description)
+        desc_text.setReadOnly(True)
+        desc_text.setMaximumHeight(40)
+        desc_text.setMinimumHeight(20)
+        desc_text.setStyleSheet(f"""
+            QTextEdit {{
+                background-color: {ThemeManager.COLORS['bg_medium']};
+                color: {ThemeManager.COLORS['text_normal']};
+                border: 1px solid {ThemeManager.COLORS['danger']};
+                border-radius: 4px;
+                font-family: monospace;
+                font-size: 11px;
+            }}
+        """)
+        desc_layout.addWidget(desc_text)
+        desc_group.setLayout(desc_layout)
+        layout.addWidget(desc_group)
+
+        question_label = QLabel("<b>Are you sure you want to delete this entry?</b>")
+        question_label.setWordWrap(True)
+        question_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        question_label.setStyleSheet(f"color: {ThemeManager.COLORS['warning']}; padding: 10px;")
+        layout.addWidget(question_label)
+
+        button_layout = QHBoxLayout()
+        button_layout.setSpacing(10)
+
+        cancel_btn = QPushButton("Cancel")
+        cancel_btn.setMinimumHeight(35)
+        cancel_btn.setMinimumWidth(100)
+        cancel_btn.setStyleSheet(ThemeManager.get_button_style('secondary'))
+        cancel_btn.clicked.connect(dialog.reject)
+        button_layout.addWidget(cancel_btn)
+
+        delete_btn = QPushButton("Delete")
+        delete_btn.setMinimumHeight(35)
+        delete_btn.setMinimumWidth(100)
+        delete_btn.setStyleSheet(ThemeManager.get_button_style('danger'))
+        delete_btn.clicked.connect(dialog.accept)
+        button_layout.addWidget(delete_btn)
+
+        layout.addLayout(button_layout)
+
+        x = self.x() + (self.width() - dialog.width()) // 2
+        y = self.y() + (self.height() - dialog.height()) // 2
+        dialog.move(x, y)
+
+        if dialog.exec_() == QDialog.Accepted:
+            self.smart_pass_man.delete_smart_password(public_key)
+            self.load_passwords()
+            self.show_status_message(f'Password entry for "{description}" deleted', 3000)
+
+            QMessageBox.information(
+                self,
+                "Deleted",
+                f'Password metadata for "{description}" has been deleted.',
+                QMessageBox.Ok
             )
-            info_label.setWordWrap(True)
-            info_label.setStyleSheet(f"color: {ThemeManager.COLORS['text_muted']};")
-            layout.addWidget(info_label)
-
-            desc_group = QGroupBox("Password Description")
-            desc_layout = QVBoxLayout()
-
-            desc_text = QTextEdit()
-            desc_text.setPlainText(description)
-            desc_text.setReadOnly(True)
-            desc_text.setMaximumHeight(40)
-            desc_text.setMinimumHeight(20)
-            desc_text.setStyleSheet(f"""
-                QTextEdit {{
-                    background-color: {ThemeManager.COLORS['bg_medium']};
-                    color: {ThemeManager.COLORS['text_normal']};
-                    border: 1px solid {ThemeManager.COLORS['danger']};
-                    border-radius: 4px;
-                    font-family: monospace;
-                    font-size: 11px;
-                }}
-            """)
-            desc_layout.addWidget(desc_text)
-            desc_group.setLayout(desc_layout)
-            layout.addWidget(desc_group)
-
-            question_label = QLabel("<b>Are you sure you want to delete this entry?</b>")
-            question_label.setWordWrap(True)
-            question_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            question_label.setStyleSheet(f"color: {ThemeManager.COLORS['warning']}; padding: 10px;")
-            layout.addWidget(question_label)
-
-            button_layout = QHBoxLayout()
-            button_layout.setSpacing(10)
-
-            cancel_btn = QPushButton("Cancel")
-            cancel_btn.setMinimumHeight(35)
-            cancel_btn.setMinimumWidth(100)
-            cancel_btn.setStyleSheet(ThemeManager.get_button_style('secondary'))
-            cancel_btn.clicked.connect(dialog.reject)
-            button_layout.addWidget(cancel_btn)
-
-            delete_btn = QPushButton("Delete")
-            delete_btn.setMinimumHeight(35)
-            delete_btn.setMinimumWidth(100)
-            delete_btn.setStyleSheet(ThemeManager.get_button_style('danger'))
-            delete_btn.clicked.connect(dialog.accept)
-            button_layout.addWidget(delete_btn)
-
-            layout.addLayout(button_layout)
-
-            x = self.x() + (self.width() - dialog.width()) // 2
-            y = self.y() + (self.height() - dialog.height()) // 2
-            dialog.move(x, y)
-
-            if dialog.exec_() == QDialog.Accepted:
-                self.smart_pass_man.delete_smart_password(public_key)
-                self.load_passwords()
-                self.show_status_message(f'Password entry for "{description}" deleted', 3000)
-
-                QMessageBox.information(
-                    self,
-                    "Deleted",
-                    f'Password metadata for "{description}" has been deleted.',
-                    QMessageBox.Ok
-                )
 
     def add_password(self):
         dialog = AddPasswordDialog(self)
