@@ -1,5 +1,6 @@
 # Copyright (©) 2026, Alexander Suvorov. All rights reserved.
 import json
+import os
 from pathlib import Path
 from PyQt5.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout,
@@ -11,6 +12,9 @@ from PyQt5.QtWidgets import (
 from smart_password_manager.core.configs.export_import_dialog_config import ExportImportDialogConfig
 from smart_password_manager.ui.styles.export_import_dialog_styles import ExportImportDialogStyles
 from smart_password_manager.ui.styles.theme_manager import ThemeManager
+
+MAX_IMPORT_BYTES = 50 * 1024 * 1024
+MAX_IMPORT_ENTRIES = 100000
 
 
 class ExportImportDialog(QDialog):
@@ -181,6 +185,11 @@ class ExportImportDialog(QDialog):
             with open(self.selected_file, 'w') as f:
                 json.dump(export_data, f, indent=indent, separators=separators)
 
+            try:
+                os.chmod(self.selected_file, 0o600)
+            except OSError:
+                pass
+
             QMessageBox.information(
                 self,
                 "Export Successful",
@@ -197,8 +206,33 @@ class ExportImportDialog(QDialog):
 
     def import_passwords(self):
         try:
+            size = Path(self.selected_file).stat().st_size
+            if size > MAX_IMPORT_BYTES:
+                QMessageBox.critical(
+                    self,
+                    "Import Failed",
+                    "The selected file is too large to import."
+                )
+                return
+
             with open(self.selected_file, 'r') as f:
                 import_data = json.load(f)
+
+            if not isinstance(import_data, dict):
+                QMessageBox.critical(
+                    self,
+                    "Import Failed",
+                    "Invalid JSON file format."
+                )
+                return
+
+            if len(import_data) > MAX_IMPORT_ENTRIES:
+                QMessageBox.critical(
+                    self,
+                    "Import Failed",
+                    "The selected file contains too many entries."
+                )
+                return
 
             if "_metadata" in import_data:
                 _ = import_data.pop("_metadata")
