@@ -116,6 +116,9 @@ fi
 cp "$SOURCE_DIR/app.py" "$INSTALL_DIR/"
 cp -r "$SOURCE_DIR/smart_password_manager" "$INSTALL_DIR/"
 cp "$SOURCE_DIR/requirements.txt" "$INSTALL_DIR/"
+if [ -d "$SOURCE_DIR/data" ]; then
+    cp -r "$SOURCE_DIR/data" "$INSTALL_DIR/"
+fi
 for name in README.md LICENSE DISCLAIMER.md; do
     if [ -f "$SOURCE_DIR/$name" ]; then
         cp "$SOURCE_DIR/$name" "$INSTALL_DIR/"

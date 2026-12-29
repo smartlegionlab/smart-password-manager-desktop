@@ -15,6 +15,7 @@ APP_NAME = CONFIG.app_name
 APP_COMMENT = "Deterministic smart password manager"
 GENERATED_FIELD = "X-Smart-Password-Manager-Generated"
 CATEGORIES = "Utility;Security;"
+ICON_SIZE = 512
 
 
 def is_supported() -> bool:
@@ -55,13 +56,25 @@ def desktop_entry_path() -> Path:
     return desktop_dir() / f"{APP_ID}.desktop"
 
 
+def interpreter_path() -> str:
+    if getattr(sys, "frozen", False) and sys.executable:
+        return os.path.abspath(sys.executable)
+    if sys.prefix != sys.base_prefix:
+        venv_python = Path(sys.prefix) / "bin" / "python"
+        if venv_python.exists():
+            return str(venv_python)
+    if sys.executable:
+        return os.path.abspath(sys.executable)
+    return "python3"
+
+
 def launcher_command() -> str:
     script = Path(sys.argv[0]).expanduser()
-    python = Path(sys.executable).resolve()
     try:
         script = script.resolve()
     except OSError:
         pass
+    python = interpreter_path()
     if script.suffix == ".py" and script.exists():
         return f'"{python}" "{script}"'
     if script.exists():
@@ -69,9 +82,27 @@ def launcher_command() -> str:
     return f'"{python}"'
 
 
+def generated_icon_path() -> Path:
+    return (
+        Path.home()
+        / ".local"
+        / "share"
+        / "icons"
+        / "hicolor"
+        / f"{ICON_SIZE}x{ICON_SIZE}"
+        / "apps"
+        / f"{APP_ID}.png"
+    )
+
+
 def icon_path() -> str:
     if icons.PROJECT_ICON.exists():
         return str(icons.PROJECT_ICON)
+    generated = generated_icon_path()
+    if not generated.exists():
+        icons.write_icon_file(generated, ICON_SIZE)
+    if generated.exists():
+        return str(generated)
     return "applications-utilities"
 
 
