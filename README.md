@@ -1,4 +1,4 @@
-# Smart Password Manager Desktop <sup>v4.2.0</sup>
+# Smart Password Manager Desktop <sup>v4.2.1</sup>
 
 ---
 

@@ -9,7 +9,7 @@ class BaseConfig:
         self.app_name = 'Smart Password Manager'
         self.app_long_name = "Smart Password Manager Desktop (Python)"
         self.author = 'Alexander Suvorov'
-        self.version = '4.2.0'
+        self.version = '4.2.1'
         self.description = ("Linux desktop application for deterministic password generation. "
                             "Passwords are derived from a secret phrase and are never stored.")
         self.app_type = "Linux/Desktop"
